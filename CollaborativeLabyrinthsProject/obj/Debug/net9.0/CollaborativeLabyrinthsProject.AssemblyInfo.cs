@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CollaborativeLabyrinthsProject")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c57dba82fb1898b7fadf2e5b9ae3cd000fe8b750")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d145b619b841f61f5b0841b13f8d1005183cef50")]
 [assembly: System.Reflection.AssemblyProductAttribute("CollaborativeLabyrinthsProject")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CollaborativeLabyrinthsProject")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
