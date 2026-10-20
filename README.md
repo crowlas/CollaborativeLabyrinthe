@@ -1,2 +1,44 @@
 # CollaborativeLabyrinthe
 Collaborative Labyrinthe is a game engine for creating procedural text-based adventures.
+
+Instead of building every room by hand, creators define reusable events using a simple scripting language. The engine generates labyrinths automatically and populates them with those events.
+
+## Vision
+
+Create an accessible platform where anyone can design exploration experiences without programming knowledge.
+
+A creator writes events.
+
+The engine builds the labyrinth.
+
+Every playthrough becomes unique.
+
+## Core Concepts
+
+### Procedural Labyrinths
+
+Each floor is generated automatically.
+
+A guaranteed path always exists between the entry and the exit.
+
+Additional paths may emerge naturally from the maze generation.
+
+### Event-Driven Exploration
+
+Events define what happens during exploration.
+
+Examples:
+
+- Discover treasure
+- Fight monsters
+- Solve puzzles
+- Trigger story scenes
+- Find keys and unlock doors
+
+### Accessible Scripting
+
+The project aims to provide a human-readable language that allows non-programmers to create content.
+
+## Project Status
+
+Early concept and prototype phase.
