@@ -10,7 +10,25 @@ Console.WriteLine("Collaborative Labyrinthe");
 while (true)
 {
     Console.WriteLine();
-    Console.WriteLine($"Position: {player.Position}");
+    var description =
+    new ExplorationTextGenerator()
+        .Generate(player.Position);
+
+    Console.WriteLine(description);
+
+    Console.WriteLine();
+
+    Console.WriteLine("Passages:");
+
+    foreach (var direction in
+             new DirectionService()
+                 .GetAvailableDirections(
+                     floor,
+                     player.Position))
+    {
+        Console.WriteLine($"- {direction}");
+    }
+
     Console.Write("> ");
 
     var command = Console.ReadLine();
