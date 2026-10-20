@@ -54,3 +54,17 @@ The FORBID_MOVE instruction prevents entry into an event.
 
 Status:
 Accepted
+
+## TD-006 - Text Identifiers
+
+Status:
+Deferred
+
+Reason:
+Potential uses have been identified
+(localisation, text reuse, UI targeting).
+
+However, no current V1 requirement justifies their introduction.
+
+Text identifiers will be reconsidered when a concrete use case emerges.
+
