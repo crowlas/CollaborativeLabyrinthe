@@ -39,6 +39,31 @@ Examples:
 
 The project aims to provide a human-readable language that allows non-programmers to create content.
 
+## Design Principles
+
+### Accessible Creation
+
+Creating content should be possible without programming knowledge.
+
+### Emergent Exploration
+
+The labyrinth is different every time.
+The experience emerges from the combination of procedural generation and creator-defined events.
+
+### Reusable Content
+
+Events should be reusable across multiple floors and configurations.
+
+### Collaborative Creativity
+
+Anyone can contribute events, encounters, stories, puzzles, or mechanics that can be combined with the work of others.
+
+### Separation of Roles
+
+The engine generates the labyrinth.
+Creators define the experiences.
+Players explore the result.
+
 ## Project Status
 
 Early concept and prototype phase.
