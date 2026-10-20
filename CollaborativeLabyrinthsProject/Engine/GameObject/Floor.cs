@@ -8,7 +8,7 @@ public sealed class Floor
 
     public Position ExitPosition { get; set; }
 
-    public Dictionary<int, Position> EventPositions { get; } = [];
+    public List<EventLocation> Events { get; } = [];
 
     public int Width => _tiles.GetLength(0);
 
@@ -41,5 +41,16 @@ public sealed class Floor
     {
         return IsInside(position)
             && GetTile(position) == TileType.Corridor;
+    }
+
+    public int? GetEventNumberAt(Position position)
+    {
+        return GetEventAt(position)?.EventNumber;
+    }
+
+    public EventLocation? GetEventAt(Position position)
+    {
+        return Events.FirstOrDefault(
+            e => e.Position == position);
     }
 }

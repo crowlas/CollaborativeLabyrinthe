@@ -1,9 +1,34 @@
 ﻿using CollaborativeLabyrinthsProject.Engine;
 using CollaborativeLabyrinthsProject.Generation;
+using CollaborativeLabyrinthsProject.Clab.Model;
+using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 
-var floor = new SimpleFloorGenerator().Generate();
+var floor = new MazeGenerator().Generate(11, 5);
 
 var player = new Player(floor.EntryPosition);
+
+var runtime = new FloorRuntime(
+[
+    new EventDefinition(
+        1,
+        [
+            new DisplayTextInstruction(
+                "You find a rusty key."),
+
+            new FlagAssignmentInstruction(
+                "has_key",
+                true)
+        ])
+]);
+
+var registry = new FlagRegistry();
+
+var interpreter =
+    new ClabInterpreter(
+        registry,
+        new ConsoleTextOutput());
+
+//Console.WriteLine($"Event count = {floor.Events.Count}");
 
 Console.WriteLine("Collaborative Labyrinthe");
 
@@ -33,6 +58,19 @@ while (true)
 
     var command = Console.ReadLine();
 
+    if (command == "map")
+    {
+        Console.WriteLine();
+
+        Console.WriteLine(
+            new DebugMapRenderer()
+                .Render(
+                    floor,
+                    player.Position));
+
+        continue;
+    }
+
     Position target = command switch
     {
         "n" => new Position(player.Position.X, player.Position.Y - 1),
@@ -46,6 +84,26 @@ while (true)
         player,
         floor,
         target);
+
+    var eventLocation =
+floor.GetEventAt(player.Position);
+
+    if (eventLocation is not null)
+    {
+        var eventDefinition =
+            runtime.GetEvent(
+                eventLocation.EventNumber);
+
+        if (eventDefinition is not null)
+        {
+            interpreter.Execute(
+                eventDefinition.Instructions);
+
+            Console.WriteLine();
+            Console.WriteLine(
+                $"Executed event {eventLocation.EventNumber}");
+        }
+    }
 
     if (player.Position == floor.ExitPosition)
     {

@@ -7,13 +7,16 @@ public sealed class ClabInterpreter
     private readonly FlagRegistry _registry;
     private readonly ConditionEvaluator _evaluator;
 
+    private readonly ITextOutput _output;
+
     public ClabInterpreter(
-        FlagRegistry registry)
+    FlagRegistry registry,
+    ITextOutput output)
     {
         _registry = registry;
+        _output = output;
         _evaluator = new ConditionEvaluator(registry);
     }
-
     public InterpreterResult Execute(
         IReadOnlyList<IInstruction> instructions)
     {
@@ -23,7 +26,8 @@ public sealed class ClabInterpreter
         {
             switch (instruction)
             {
-                case DisplayTextInstruction:
+                case DisplayTextInstruction text:
+                    _output.WriteLine(text.Text);
                     break;
 
                 case FlagAssignmentInstruction assign:

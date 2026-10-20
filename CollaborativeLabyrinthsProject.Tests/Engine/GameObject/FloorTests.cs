@@ -41,4 +41,21 @@ public sealed class FloorTests
             floor.IsWalkable(
                 new Position(-1, 0)));
     }
+
+    [Fact]
+    public void Should_Detect_Event_At_Position()
+    {
+        var floor = new Floor(10, 10);
+
+        floor.Events.Add(
+            new EventLocation(
+                1,
+                new Position(3, 3)));
+
+        var eventNumber =
+            floor.GetEventNumberAt(
+                new Position(3, 3));
+
+        Assert.Equal(1, eventNumber);
+    }
 }

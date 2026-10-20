@@ -21,8 +21,13 @@ public sealed class SimpleFloorGenerator
         floor.EntryPosition = new Position(1, 1);
         floor.ExitPosition = new Position(8, 8);
 
-        floor.EventPositions[1] = new Position(3, 3);
+        floor.Events.Add(
+    new EventLocation(
+        1,
+        new Position(3, 3)));
+
 
         return floor;
     }
+
 }

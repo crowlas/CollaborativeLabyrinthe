@@ -33,6 +33,6 @@ public sealed class SimpleFloorGeneratorTests
 
         var floor = generator.Generate();
 
-        Assert.Single(floor.EventPositions);
+        Assert.Single(floor.Events);
     }
 }
