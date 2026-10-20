@@ -55,6 +55,8 @@ The FORBID_MOVE instruction prevents entry into an event.
 Status:
 Accepted
 
+---
+
 ## TD-006 - Text Identifiers
 
 Status:
@@ -67,4 +69,35 @@ Potential uses have been identified
 However, no current V1 requirement justifies their introduction.
 
 Text identifiers will be reconsidered when a concrete use case emerges.
+
+---
+
+## TD-007 - Event Realism
+
+Status:
+Accepted
+
+Problem:
+
+Some events may represent physical obstacles such as doors,
+while the generated geometry may place them in locations that
+do not feel realistic.
+
+Decision:
+
+The engine accepts this abstraction.
+
+Events are situations, not physical objects.
+
+The generator will not attempt to infer the nature of an event.
+
+Future versions may expose generation metadata to creators,
+allowing them to adapt their content to the generated layout.
+
+Reason:
+
+Keeps the generation algorithm simple and avoids introducing
+special-case rules for specific event types.
+
+---
 
