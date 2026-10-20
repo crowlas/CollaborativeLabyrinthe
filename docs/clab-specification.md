@@ -201,28 +201,6 @@ IF (has_key AND knows_password) OR master_access
 
 ---
 
-## Multiple Conditions
-
-An event may contain multiple independent conditions.
-
-```text
-EVENT 3
-
-IF has_torch
-
-    The corridor is illuminated.
-
-IF found_note
-
-    Strange symbols match the note.
-
-IF has_torch AND found_note
-
-    A hidden message appears.
-```
-
----
-
 ## Movement Control
 
 ### FORBID_MOVE
