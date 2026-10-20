@@ -1,11 +1,17 @@
-
 namespace CollaborativeLabyrinthsProject.Engine;
 
 public sealed class Floor
 {
     private readonly TileType[,] _tiles;
 
+    public Position EntryPosition { get; set; }
+
+    public Position ExitPosition { get; set; }
+
+    public Dictionary<int, Position> EventPositions { get; } = [];
+
     public int Width => _tiles.GetLength(0);
+
     public int Height => _tiles.GetLength(1);
 
     public Floor(int width, int height)
@@ -18,9 +24,7 @@ public sealed class Floor
         return _tiles[position.X, position.Y];
     }
 
-    public void SetTile(
-        Position position,
-        TileType tileType)
+    public void SetTile(Position position, TileType tileType)
     {
         _tiles[position.X, position.Y] = tileType;
     }
