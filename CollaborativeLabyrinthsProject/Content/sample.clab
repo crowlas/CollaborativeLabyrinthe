@@ -1,0 +1,27 @@
+ENTRY
+
+You enter the labyrinth.
+
+EVENT 1
+
+IF has_key
+
+You already have the key.
+
+ELSE
+
+You find a rusty key.
+
+has_key = true
+
+EXIT
+
+IF has_key
+
+You escape from the labyrinth.
+
+ELSE
+
+The door is locked.
+
+FORBID_MOVE

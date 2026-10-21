@@ -1,46 +1,18 @@
 ﻿using CollaborativeLabyrinthsProject.Engine;
 using CollaborativeLabyrinthsProject.Generation;
-using CollaborativeLabyrinthsProject.Clab.Model;
-using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
-using CollaborativeLabyrinthsProject.Clab.Model.Conditions;
+using CollaborativeLabyrinthsProject.Clab.Parser;
 
 var floor = new MazeGenerator().Generate(11, 5);
 
 var player = new Player(floor.EntryPosition);
 
-var configuration =
-    new FloorConfiguration(
-        new BlockDefinition([]),
-        [
-            new EventDefinition(
-                1,
-                [
-                    new IfInstruction(
-                        new FlagCondition("has_key"),
-                        [
-                            new DisplayTextInstruction(
-                                "You already have the key.")
-                        ],
-                        [
-                            new DisplayTextInstruction(
-                                "You find a rusty key."),
-                            new FlagAssignmentInstruction(
-                                "has_key", true)
-                        ])
-                ])
-        ],
-        new BlockDefinition(
-        [
-            new IfInstruction(
-                new FlagCondition("has_key"),
-                [
-                    new DisplayTextInstruction("You escape from the labyrinth.")
-                ],
-                [
-                    new DisplayTextInstruction("The door is locked."),
-                    new ForbidMoveInstruction()
-                ])
-        ]));
+var source =
+    File.ReadAllText(
+        Path.Combine(
+            "Content",
+            "sample.clab"));
+
+var configuration = new ClabParser().Parse(source);
 
 var runtime = new FloorRuntime(configuration);
 var registry = new FlagRegistry();
