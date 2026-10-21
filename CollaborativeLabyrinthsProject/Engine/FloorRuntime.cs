@@ -4,15 +4,19 @@ namespace CollaborativeLabyrinthsProject.Engine;
 
 public sealed class FloorRuntime
 {
-    private readonly Dictionary<int, EventDefinition> _events;
+    private readonly FloorConfiguration _configuration;
 
-    public FloorRuntime(IEnumerable<EventDefinition> events)
+    public FloorRuntime(FloorConfiguration configuration)
     {
-        _events = events.ToDictionary(e => e.Number);
+        _configuration = configuration;
     }
 
     public EventDefinition? GetEvent(int eventNumber)
     {
-        return _events.GetValueOrDefault(eventNumber);
+        return _configuration.Events
+            .FirstOrDefault(e => e.Number == eventNumber);
     }
+
+    public BlockDefinition Exit =>
+        _configuration.Exit;
 }

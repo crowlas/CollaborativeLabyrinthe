@@ -8,34 +8,43 @@ var floor = new MazeGenerator().Generate(11, 5);
 
 var player = new Player(floor.EntryPosition);
 
-var runtime = new FloorRuntime(
-[
-    new EventDefinition(
-    1,
-    [
-        new IfInstruction(
-            new FlagCondition("has_key"),
-            [
-                new DisplayTextInstruction(
-                    "You already have the key.")
-            ],
-            [
-                new DisplayTextInstruction(
-                    "You find a rusty key."),
+var configuration =
+    new FloorConfiguration(
+        new BlockDefinition([]),
+        [
+            new EventDefinition(
+                1,
+                [
+                    new IfInstruction(
+                        new FlagCondition("has_key"),
+                        [
+                            new DisplayTextInstruction(
+                                "You already have the key.")
+                        ],
+                        [
+                            new DisplayTextInstruction(
+                                "You find a rusty key."),
+                            new FlagAssignmentInstruction(
+                                "has_key", true)
+                        ])
+                ])
+        ],
+        new BlockDefinition(
+        [
+            new IfInstruction(
+                new FlagCondition("has_key"),
+                [
+                    new DisplayTextInstruction("You escape from the labyrinth.")
+                ],
+                [
+                    new DisplayTextInstruction("The door is locked."),
+                    new ForbidMoveInstruction()
+                ])
+        ]));
 
-                new FlagAssignmentInstruction(
-                    "has_key",
-                    true)
-            ])
-    ])
-]);
-
+var runtime = new FloorRuntime(configuration);
 var registry = new FlagRegistry();
-
-var interpreter =
-    new ClabInterpreter(
-        registry,
-        new ConsoleTextOutput());
+var interpreter = new ClabInterpreter(registry, new ConsoleTextOutput());
 
 //Console.WriteLine($"Event count = {floor.Events.Count}");
 
@@ -44,9 +53,7 @@ Console.WriteLine("Collaborative Labyrinthe");
 while (true)
 {
     Console.WriteLine();
-    var description =
-    new ExplorationTextGenerator()
-        .Generate(player.Position);
+    var description = new ExplorationTextGenerator().Generate(player.Position);
 
     Console.WriteLine(description);
 
@@ -54,11 +61,8 @@ while (true)
 
     Console.WriteLine("Passages:");
 
-    foreach (var direction in
-             new DirectionService()
-                 .GetAvailableDirections(
-                     floor,
-                     player.Position))
+    foreach (var direction in new DirectionService()
+            .GetAvailableDirections(floor, player.Position))
     {
         Console.WriteLine($"- {direction}");
     }
@@ -71,11 +75,8 @@ while (true)
     {
         Console.WriteLine();
 
-        Console.WriteLine(
-            new DebugMapRenderer()
-                .Render(
-                    floor,
-                    player.Position));
+        Console.WriteLine(new DebugMapRenderer()
+            .Render(floor, player.Position));
 
         continue;
     }
@@ -104,14 +105,11 @@ while (true)
         floor,
         target);
 
-    var eventLocation =
-floor.GetEventAt(player.Position);
+    var eventLocation = floor.GetEventAt(player.Position);
 
     if (eventLocation is not null)
     {
-        var eventDefinition =
-            runtime.GetEvent(
-                eventLocation.EventNumber);
+        var eventDefinition = runtime.GetEvent(eventLocation.EventNumber);
 
         if (eventDefinition is not null)
         {
@@ -125,7 +123,13 @@ floor.GetEventAt(player.Position);
 
     if (player.Position == floor.ExitPosition)
     {
-        Console.WriteLine("Exit reached!");
-        break;
+        var result = interpreter.Execute(runtime.Exit.Instructions);
+
+        if (!result.MovementForbidden)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Floor Complete.");
+            break;
+        }
     }
 }
