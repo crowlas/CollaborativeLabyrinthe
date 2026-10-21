@@ -2,6 +2,7 @@
 using CollaborativeLabyrinthsProject.Generation;
 using CollaborativeLabyrinthsProject.Clab.Model;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
+using CollaborativeLabyrinthsProject.Clab.Model.Conditions;
 
 var floor = new MazeGenerator().Generate(11, 5);
 
@@ -10,15 +11,23 @@ var player = new Player(floor.EntryPosition);
 var runtime = new FloorRuntime(
 [
     new EventDefinition(
-        1,
-        [
-            new DisplayTextInstruction(
-                "You find a rusty key."),
+    1,
+    [
+        new IfInstruction(
+            new FlagCondition("has_key"),
+            [
+                new DisplayTextInstruction(
+                    "You already have the key.")
+            ],
+            [
+                new DisplayTextInstruction(
+                    "You find a rusty key."),
 
-            new FlagAssignmentInstruction(
-                "has_key",
-                true)
-        ])
+                new FlagAssignmentInstruction(
+                    "has_key",
+                    true)
+            ])
+    ])
 ]);
 
 var registry = new FlagRegistry();
@@ -71,6 +80,16 @@ while (true)
         continue;
     }
 
+    if (command == "flags")
+    {
+        foreach (var flag in registry.GetAll())
+        {
+            Console.WriteLine($"{flag.Key} = {flag.Value}");
+        }
+
+        continue;
+    }
+
     Position target = command switch
     {
         "n" => new Position(player.Position.X, player.Position.Y - 1),
@@ -100,8 +119,7 @@ floor.GetEventAt(player.Position);
                 eventDefinition.Instructions);
 
             Console.WriteLine();
-            Console.WriteLine(
-                $"Executed event {eventLocation.EventNumber}");
+            //Console.WriteLine($"Executed event {eventLocation.EventNumber}");
         }
     }
 

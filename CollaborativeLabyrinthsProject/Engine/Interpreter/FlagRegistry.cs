@@ -13,4 +13,9 @@ public sealed class FlagRegistry
     {
         _flags[flagName] = value;
     }
+
+    public IReadOnlyDictionary<string, bool> GetAll()
+    {
+        return _flags;
+    }
 }
