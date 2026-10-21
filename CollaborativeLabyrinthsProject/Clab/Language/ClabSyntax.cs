@@ -1,0 +1,28 @@
+using CollaborativeLabyrinthsProject.Clab.Language;
+
+namespace CollaborativeLabyrinthsProject.Clab.Language;
+
+public static class ClabSyntax
+{
+    public static bool IsEntry(string line)
+    {
+        return line == ClabKeywords.Entry;
+    }
+
+    public static bool IsExit(string line)
+    {
+        return line == ClabKeywords.Exit;
+    }
+
+    public static bool IsEvent(string line)
+    {
+        return line.StartsWith(
+            $"{ClabKeywords.Event} ");
+    }
+
+    public static bool IsIf(string line)
+    {
+        return line.StartsWith(
+            $"{ClabKeywords.If} ");
+    }
+}

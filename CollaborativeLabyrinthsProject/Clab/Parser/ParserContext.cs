@@ -21,4 +21,9 @@ internal sealed class ParserContext
     {
         Index++;
     }
+
+    public bool IsCurrentLineEmpty()
+    {
+        return string.IsNullOrWhiteSpace(CurrentLine);
+    }
 }
