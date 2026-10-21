@@ -43,13 +43,13 @@ public sealed class ClabParser
             if (inEntry)
             {
                 entryInstructions.Add(
-                    new DisplayTextInstruction(line));
+                    ParseInstruction(line));
             }
 
             if (inExit)
             {
                 exitInstructions.Add(
-                    new DisplayTextInstruction(line));
+                    ParseInstruction(line));
             }
         }
 
@@ -57,5 +57,25 @@ public sealed class ClabParser
             new BlockDefinition(entryInstructions),
             [],
             new BlockDefinition(exitInstructions));
+    }
+
+    private static IInstruction ParseInstruction(
+    string line)
+    {
+        if (line == "FORBID_MOVE")
+        {
+            return new ForbidMoveInstruction();
+        }
+
+        if (line.Contains(" = "))
+        {
+            var parts = line.Split(" = ");
+
+            return new FlagAssignmentInstruction(
+                parts[0],
+                bool.Parse(parts[1]));
+        }
+
+        return new DisplayTextInstruction(line);
     }
 }
