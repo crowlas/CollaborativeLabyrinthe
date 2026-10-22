@@ -1,6 +1,13 @@
 ENTRY
 
-You enter the labyrinth.
+IF isReturn
+
+Again here ?
+
+ELSE
+
+You just arrived to this floor.
+isReturn = true
 
 EVENT 1
 
