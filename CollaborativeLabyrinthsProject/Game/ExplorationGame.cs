@@ -72,17 +72,7 @@ public sealed class ExplorationGame
     {
         Console.Clear();
 
-        var messages = _output.Consume();
-
-        foreach (var message in messages)
-        {
-            Console.WriteLine(message);
-        }
-
-        if (messages.Count > 0)
-        {
-            Console.WriteLine();
-        }
+        DisplayBufferedMessages();
 
         var description =
             new ExplorationTextGenerator()
@@ -190,6 +180,30 @@ public sealed class ExplorationGame
 
         _lastCommand = _player.Position != previousPosition ? command : "wall";
 
-        return _player.Position == _floor.ExitPosition;
+        if (_player.Position == _floor.ExitPosition)
+        {
+            Console.Clear();
+
+            DisplayBufferedMessages();
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private void DisplayBufferedMessages()
+    {
+        var messages = _output.Consume();
+
+        foreach (var message in messages)
+        {
+            Console.WriteLine(message);
+        }
+
+        if (messages.Count > 0)
+        {
+            Console.WriteLine();
+        }
     }
 }
