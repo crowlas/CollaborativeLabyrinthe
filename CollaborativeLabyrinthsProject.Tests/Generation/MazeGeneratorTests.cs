@@ -11,7 +11,7 @@ public sealed class MazeGeneratorTests
     {
         var generator = new MazeGenerator();
 
-        var floor = generator.Generate(21, 21);
+        var floor = generator.Generate(11, 5, 1);
 
         Assert.NotNull(floor);
     }
@@ -21,10 +21,10 @@ public sealed class MazeGeneratorTests
     {
         var generator = new MazeGenerator();
 
-        var floor = generator.Generate(21, 21);
+        var floor = generator.Generate(11, 5, 1);
 
-        Assert.Equal(21, floor.Width);
-        Assert.Equal(21, floor.Height);
+        Assert.Equal(11, floor.Width);
+        Assert.Equal(5, floor.Height);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class MazeGeneratorTests
     {
         var generator = new MazeGenerator();
 
-        var floor = generator.Generate(21, 21);
+        var floor = generator.Generate(11, 5, 1);
 
         var corridorCount = 0;
 

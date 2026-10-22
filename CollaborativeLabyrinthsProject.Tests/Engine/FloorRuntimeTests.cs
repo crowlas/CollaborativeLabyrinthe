@@ -42,4 +42,23 @@ public sealed class FloorRuntimeTests
 
         Assert.Null(result);
     }
+
+    [Fact]
+    public void Should_Find_All_Events()
+    {
+        var configuration =
+            new FloorConfiguration(
+                new BlockDefinition([]),
+                [
+                    new EventDefinition(1, []),
+                new EventDefinition(2, [])
+                ],
+                new BlockDefinition([]));
+
+        var runtime =
+            new FloorRuntime(configuration);
+
+        Assert.NotNull(runtime.GetEvent(1));
+        Assert.NotNull(runtime.GetEvent(2));
+    }
 }

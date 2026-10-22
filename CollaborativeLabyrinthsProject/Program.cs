@@ -2,19 +2,19 @@
 using CollaborativeLabyrinthsProject.Generation;
 using CollaborativeLabyrinthsProject.Clab.Parser;
 
-var floor = new MazeGenerator().Generate(11, 5);
+var source = File.ReadAllText(Path.Combine("Content", "forbid-move.clab"));
+var configuration = new ClabParser().Parse(source);
+var runtime = new FloorRuntime(configuration);
+
+var floor =
+    new MazeGenerator()
+        .Generate(
+            11,
+            5,
+            configuration.Events.Count);
 
 var player = new Player(floor.EntryPosition);
 
-var source =
-    File.ReadAllText(
-        Path.Combine(
-            "Content",
-            "sample.clab"));
-
-var configuration = new ClabParser().Parse(source);
-
-var runtime = new FloorRuntime(configuration);
 var registry = new FlagRegistry();
 var interpreter = new ClabInterpreter(registry, new ConsoleTextOutput());
 

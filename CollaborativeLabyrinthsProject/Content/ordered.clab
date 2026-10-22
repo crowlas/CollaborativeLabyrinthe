@@ -1,0 +1,51 @@
+ENTRY
+
+You enter the labyrinth.
+
+EVENT 1
+
+IF has_key
+
+You already took the key.
+
+ELSE
+
+You find a rusty key.
+
+has_key = true
+
+EVENT 2
+
+IF has_key
+
+You unlock an ancient mechanism.
+
+mechanism_enabled = true
+
+ELSE
+
+The mechanism will not move.
+
+EVENT 3
+
+IF mechanism_enabled
+
+You activate a hidden passage.
+
+secret_path_found = true
+
+ELSE
+
+You do not understand how this device works.
+
+EXIT
+
+IF secret_path_found
+
+You leave the labyrinth.
+
+ELSE
+
+The exit remains sealed.
+
+FORBID_MOVE

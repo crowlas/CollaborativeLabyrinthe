@@ -2,151 +2,108 @@ using CollaborativeLabyrinthsProject.Engine;
 
 namespace CollaborativeLabyrinthsProject.Generation;
 
+
 public sealed class MazeGenerator
 {
     private readonly Random _random = new();
 
     public Floor Generate(
         int width,
-        int height)
+        int height,
+        int eventCount)
     {
         var floor = new Floor(width, height);
 
-        for (var x = 0; x < width; x++)
+        FillWithWalls(floor);
+
+        var positions =
+            CreateScenarioPositions(
+                width,
+                height,
+                eventCount);
+
+        floor.EntryPosition = positions[0];
+        floor.ExitPosition = positions[^1];
+
+        for (var i = 0; i < positions.Count - 1; i++)
         {
-            for (var y = 0; y < height; y++)
+            CarvePath(
+                floor,
+                positions[i],
+                positions[i + 1]);
+        }
+
+        for (var i = 1; i < positions.Count - 1; i++)
+        {
+            floor.Events.Add(
+                new EventLocation(
+                    i,
+                    positions[i]));
+        }
+
+        return floor;
+    }
+
+    private static void FillWithWalls(
+        Floor floor)
+    {
+        for (var x = 0; x < floor.Width; x++)
+        {
+            for (var y = 0; y < floor.Height; y++)
             {
                 floor.SetTile(
                     new Position(x, y),
                     TileType.Wall);
             }
         }
-
-        Carve(floor, 1, 1);
-
-        floor.EntryPosition =
-            new Position(1, 1);
-
-        floor.ExitPosition =
-            FindFurthestCorridor(floor);
-
-        floor.Events.Add(new EventLocation(1, FindFirstCorridor(floor)));
-
-        return floor;
     }
 
-    private Position FindFirstCorridor(Floor floor)
+    private List<Position> CreateScenarioPositions(
+        int width,
+        int height,
+        int eventCount)
     {
-        for (var x = 0; x < floor.Width; x++)
-        {
-            for (var y = 0; y < floor.Height; y++)
-            {
-                var position = new Position(x, y);
+        var positions = new HashSet<Position>();
 
-                if (floor.GetTile(position) == TileType.Corridor &&
-                    position != floor.EntryPosition &&
-                    position != floor.ExitPosition)
-                {
-                    return position;
-                }
-            }
+        while (positions.Count < eventCount + 2)
+        {
+            positions.Add(
+                new Position(
+                    _random.Next(1, width - 1),
+                    _random.Next(1, height - 1)));
         }
 
-        throw new InvalidOperationException(
-            "No corridor found.");
+        return positions.ToList();
     }
 
-    private void Carve(
+    private static void CarvePath(
         Floor floor,
-        int x,
-        int y)
+        Position start,
+        Position end)
     {
+        var x = start.X;
+        var y = start.Y;
+
         floor.SetTile(
             new Position(x, y),
             TileType.Corridor);
 
-        var directions = new List<(int dx, int dy)>
+        while (x != end.X)
         {
-            ( 0, -2),
-            ( 0,  2),
-            (-2,  0),
-            ( 2,  0)
-        };
-
-        directions = directions
-            .OrderBy(_ => _random.Next())
-            .ToList();
-
-        foreach (var (dx, dy) in directions)
-        {
-            var nx = x + dx;
-            var ny = y + dy;
-
-            var destination =
-                new Position(nx, ny);
-
-            if (!floor.IsInside(destination))
-            {
-                continue;
-            }
-
-            if (floor.GetTile(destination)
-                == TileType.Corridor)
-            {
-                continue;
-            }
+            x += x < end.X ? 1 : -1;
 
             floor.SetTile(
-                new Position(
-                    x + dx / 2,
-                    y + dy / 2),
+                new Position(x, y),
                 TileType.Corridor);
-
-            Carve(
-                floor,
-                nx,
-                ny);
         }
-    }
 
-    private static Position FindFurthestCorridor(
-        Floor floor)
-    {
-        Position result =
-            floor.EntryPosition;
-
-        foreach (var x in Enumerable.Range(0, floor.Width))
+        while (y != end.Y)
         {
-            foreach (var y in Enumerable.Range(0, floor.Height))
-            {
-                var position =
-                    new Position(x, y);
+            y += y < end.Y ? 1 : -1;
 
-                if (floor.GetTile(position)
-                    != TileType.Corridor)
-                {
-                    continue;
-                }
-
-                var currentDistance =
-                    Math.Abs(
-                        floor.EntryPosition.X - x)
-                    + Math.Abs(
-                        floor.EntryPosition.Y - y);
-
-                var bestDistance =
-                    Math.Abs(
-                        floor.EntryPosition.X - result.X)
-                    + Math.Abs(
-                        floor.EntryPosition.Y - result.Y);
-
-                if (currentDistance > bestDistance)
-                {
-                    result = position;
-                }
-            }
+            floor.SetTile(
+                new Position(x, y),
+                TileType.Corridor);
         }
-
-        return result;
     }
 }

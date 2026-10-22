@@ -1,0 +1,31 @@
+ENTRY
+
+You enter the labyrinth.
+
+EVENT 1
+
+IF has_key
+
+You already have the key.
+
+ELSE
+
+You find a key.
+
+has_key = true
+
+EVENT 2
+
+IF has_key
+
+The gate opens.
+
+ELSE
+
+The gate is locked.
+
+FORBID_MOVE
+
+EXIT
+
+You escape.

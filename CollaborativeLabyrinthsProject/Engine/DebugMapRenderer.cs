@@ -26,18 +26,26 @@ public sealed class DebugMapRenderer
                 {
                     line += "X";
                 }
-                else if (floor.Events.Any(e => e.Position == position))
-                {
-                    line += "E";
-                }
                 else
                 {
-                    line += floor.GetTile(position) switch
+                    var eventLocation =
+                        floor.Events
+                            .FirstOrDefault(
+                                e => e.Position == position);
+
+                    if (eventLocation is not null)
                     {
-                        TileType.Corridor => ".",
-                        TileType.Wall => "#",
-                        _ => "?"
-                    };
+                        line += eventLocation.EventNumber.ToString();
+                    }
+                    else
+                    {
+                        line += floor.GetTile(position) switch
+                        {
+                            TileType.Corridor => ".",
+                            TileType.Wall => "#",
+                            _ => "?"
+                        };
+                    }
                 }
             }
 
