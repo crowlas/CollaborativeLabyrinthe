@@ -13,4 +13,5 @@ public sealed class Player
     {
         Position = position;
     }
+
 }

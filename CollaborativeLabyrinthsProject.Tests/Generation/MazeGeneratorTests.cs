@@ -51,4 +51,74 @@ public sealed class MazeGeneratorTests
 
         Assert.True(corridorCount > 0);
     }
+
+    [Fact]
+    public void Should_Create_Event_For_Each_Definition()
+    {
+        var floor =
+            new MazeGenerator()
+                .Generate(
+                    21,
+                    21,
+                    3);
+
+        Assert.Equal(
+            3,
+            floor.Events.Count);
+    }
+
+    [Fact]
+    public void Should_Create_Different_Entry_And_Exit()
+    {
+        var floor =
+            new MazeGenerator()
+                .Generate(
+                    21,
+                    21,
+                    3);
+
+        Assert.NotEqual(
+            floor.EntryPosition,
+            floor.ExitPosition);
+    }
+
+    [Fact]
+    public void Should_Not_Place_Event_On_Entry_Or_Exit()
+    {
+        var floor =
+            new MazeGenerator()
+                .Generate(
+                    21,
+                    21,
+                    3);
+
+        foreach (var @event in floor.Events)
+        {
+            Assert.NotEqual(
+                floor.EntryPosition,
+                @event.Position);
+
+            Assert.NotEqual(
+                floor.ExitPosition,
+                @event.Position);
+        }
+    }
+
+    [Fact]
+    public void Should_Create_Unique_Event_Positions()
+    {
+        var floor =
+            new MazeGenerator()
+                .Generate(
+                    21,
+                    21,
+                    5);
+
+        Assert.Equal(
+            floor.Events.Count,
+            floor.Events
+                .Select(e => e.Position)
+                .Distinct()
+                .Count());
+    }
 }

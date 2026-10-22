@@ -2,7 +2,6 @@ using CollaborativeLabyrinthsProject.Engine;
 
 namespace CollaborativeLabyrinthsProject.Generation;
 
-
 public sealed class MazeGenerator
 {
     private readonly Random _random = new();
@@ -16,30 +15,60 @@ public sealed class MazeGenerator
 
         FillWithWalls(floor);
 
-        var positions =
-            CreateScenarioPositions(
+        var reservedPositions =
+            new HashSet<Position>();
+
+        var entryPosition =
+            CreatePosition(
                 width,
                 height,
-                eventCount);
+                reservedPositions);
 
-        floor.EntryPosition = positions[0];
-        floor.ExitPosition = positions[^1];
+        floor.EntryPosition = entryPosition;
 
-        for (var i = 0; i < positions.Count - 1; i++)
+        var previousPosition = entryPosition;
+
+        for (var eventNumber = 1;
+             eventNumber <= eventCount;
+             eventNumber++)
         {
-            CarvePath(
-                floor,
-                positions[i],
-                positions[i + 1]);
-        }
+            var eventPosition =
+                CreatePosition(
+                    width,
+                    height,
+                    reservedPositions);
 
-        for (var i = 1; i < positions.Count - 1; i++)
-        {
+            var path =
+                CarvePath(
+                    floor,
+                    previousPosition,
+                    eventPosition);
+
+            reservedPositions.UnionWith(path);
+
             floor.Events.Add(
                 new EventLocation(
-                    i,
-                    positions[i]));
+                    eventNumber,
+                    eventPosition));
+
+            previousPosition = eventPosition;
         }
+
+        var exitPosition =
+            CreatePosition(
+                width,
+                height,
+                reservedPositions);
+
+        var exitPath =
+            CarvePath(
+                floor,
+                previousPosition,
+                exitPosition);
+
+        reservedPositions.UnionWith(exitPath);
+
+        floor.ExitPosition = exitPosition;
 
         return floor;
     }
@@ -58,52 +87,73 @@ public sealed class MazeGenerator
         }
     }
 
-    private List<Position> CreateScenarioPositions(
+    private Position CreatePosition(
         int width,
         int height,
-        int eventCount)
+        HashSet<Position> forbiddenPositions)
     {
-        var positions = new HashSet<Position>();
-
-        while (positions.Count < eventCount + 2)
+        while (true)
         {
-            positions.Add(
+            var position =
                 new Position(
                     _random.Next(1, width - 1),
-                    _random.Next(1, height - 1)));
-        }
+                    _random.Next(1, height - 1));
 
-        return positions.ToList();
+            if (!forbiddenPositions.Contains(position))
+            {
+                return position;
+            }
+        }
     }
 
-    private static void CarvePath(
+    private static IReadOnlyCollection<Position> CarvePath(
         Floor floor,
         Position start,
         Position end)
     {
+        var carvedPositions =
+            new List<Position>();
+
         var x = start.X;
         var y = start.Y;
 
+        var current =
+            new Position(x, y);
+
         floor.SetTile(
-            new Position(x, y),
+            current,
             TileType.Corridor);
+
+        carvedPositions.Add(current);
 
         while (x != end.X)
         {
             x += x < end.X ? 1 : -1;
 
+            current =
+                new Position(x, y);
+
             floor.SetTile(
-                new Position(x, y),
+                current,
                 TileType.Corridor);
+
+            carvedPositions.Add(current);
         }
 
         while (y != end.Y)
         {
             y += y < end.Y ? 1 : -1;
 
+            current =
+                new Position(x, y);
+
             floor.SetTile(
-                new Position(x, y),
+                current,
                 TileType.Corridor);
+
+            carvedPositions.Add(current);
         }
+
+        return carvedPositions;
     }
 }

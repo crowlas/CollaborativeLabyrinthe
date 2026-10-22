@@ -9,18 +9,17 @@ public sealed class ClabInterpreter
 
     private readonly ITextOutput _output;
 
-    public ClabInterpreter(
-    FlagRegistry registry,
-    ITextOutput output)
+    public ClabInterpreter(FlagRegistry registry, ITextOutput output)
     {
         _registry = registry;
         _output = output;
         _evaluator = new ConditionEvaluator(registry);
     }
-    public InterpreterResult Execute(
-        IReadOnlyList<IInstruction> instructions)
+
+    public InterpreterResult Execute(IReadOnlyList<IInstruction> instructions)
     {
         var movementForbidden = false;
+        var explorationEnded = false;
 
         foreach (var instruction in instructions)
         {
@@ -47,17 +46,18 @@ public sealed class ClabInterpreter
                         ? ifInstruction.TrueInstructions
                         : ifInstruction.FalseInstructions;
 
-                    var result =
-                        Execute(branch);
+                    var result = Execute(branch);
 
                     movementForbidden |=
                         result.MovementForbidden;
 
                     break;
+                case EndExplorationInstruction:
+                    explorationEnded = true;
+                    break;
             }
         }
 
-        return new InterpreterResult(
-            movementForbidden);
+        return new InterpreterResult(movementForbidden, explorationEnded);
     }
 }

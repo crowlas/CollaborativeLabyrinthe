@@ -2,25 +2,22 @@
 using CollaborativeLabyrinthsProject.Generation;
 using CollaborativeLabyrinthsProject.Clab.Parser;
 
-var source = File.ReadAllText(Path.Combine("Content", "forbid-move.clab"));
+var source = File.ReadAllText(Path.Combine("Content", "empty.clab"));
 var configuration = new ClabParser().Parse(source);
 var runtime = new FloorRuntime(configuration);
 
-var floor =
-    new MazeGenerator()
-        .Generate(
-            11,
-            5,
-            configuration.Events.Count);
+var floor = new MazeGenerator()
+    .Generate(11, 5, configuration.Events.Count);
 
 var player = new Player(floor.EntryPosition);
 
 var registry = new FlagRegistry();
 var interpreter = new ClabInterpreter(registry, new ConsoleTextOutput());
 
+//Console.WriteLine("Collaborative Labyrinthe");
 //Console.WriteLine($"Event count = {floor.Events.Count}");
 
-Console.WriteLine("Collaborative Labyrinthe");
+runtime.ExecuteAt(floor, player.Position, interpreter);
 
 while (true)
 {
@@ -72,36 +69,24 @@ while (true)
         _ => player.Position
     };
 
-    new MovementService().TryMove(
-        player,
-        floor,
-        target);
+    var previousPosition = player.Position;
 
-    var eventLocation = floor.GetEventAt(player.Position);
+    new MovementService().TryMove(player, floor, target);
 
-    if (eventLocation is not null)
+    var result = runtime.ExecuteAt(
+        floor, player.Position, interpreter);
+
+    if (result.MovementForbidden)
     {
-        var eventDefinition = runtime.GetEvent(eventLocation.EventNumber);
-
-        if (eventDefinition is not null)
-        {
-            interpreter.Execute(
-                eventDefinition.Instructions);
-
-            Console.WriteLine();
-            //Console.WriteLine($"Executed event {eventLocation.EventNumber}");
-        }
+        player.MoveTo(previousPosition);
+        continue;
     }
 
     if (player.Position == floor.ExitPosition)
     {
-        var result = interpreter.Execute(runtime.Exit.Instructions);
-
-        if (!result.MovementForbidden)
-        {
-            Console.WriteLine();
-            Console.WriteLine("Floor Complete.");
-            break;
-        }
+        Console.WriteLine();
+        Console.WriteLine("Floor Complete.");
+        break;
     }
+
 }

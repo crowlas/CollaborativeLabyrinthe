@@ -15,8 +15,8 @@ public sealed class ClabParser
                 Environment.NewLine,
                 StringSplitOptions.None));
 
-        var entryInstructions = new List<IInstruction>();
-        var exitInstructions = new List<IInstruction>();
+        List<IInstruction>? entryInstructions = null;
+        List<IInstruction>? exitInstructions = null;
         var events = new List<EventDefinition>();
 
         while (!context.EndOfFile)
@@ -32,30 +32,31 @@ public sealed class ClabParser
             if (ClabSyntax.IsEntry(line))
             {
                 context.Next();
-
-                entryInstructions.AddRange(ParseBlock(context));
-
+                entryInstructions = ParseBlock(context);
                 continue;
             }
 
             if (ClabSyntax.IsEvent(line))
             {
                 events.Add(ParseEvent(context));
-
                 continue;
             }
 
             if (ClabSyntax.IsExit(line))
             {
                 context.Next();
-
-                exitInstructions.AddRange(ParseBlock(context));
-
+                exitInstructions = ParseBlock(context);
                 continue;
             }
 
             context.Next();
         }
+
+        exitInstructions ??=
+        [new DisplayTextInstruction(ClabDefaults.ExitText)];
+
+        entryInstructions ??=
+        [new DisplayTextInstruction(ClabDefaults.EntryText)];
 
         return new FloorConfiguration(
             new BlockDefinition(entryInstructions),

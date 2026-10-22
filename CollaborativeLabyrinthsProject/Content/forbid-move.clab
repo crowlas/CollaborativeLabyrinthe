@@ -1,7 +1,3 @@
-ENTRY
-
-You enter the labyrinth.
-
 EVENT 1
 
 IF has_key
@@ -20,6 +16,10 @@ IF has_key
 
 The gate opens.
 
+You unlock an ancient mechanism.
+
+mechanism_enabled = true
+
 ELSE
 
 The gate is locked.
@@ -28,4 +28,12 @@ FORBID_MOVE
 
 EXIT
 
-You escape.
+IF mechanism_enabled
+
+You leave the labyrinth.
+
+ELSE
+
+The exit is sealed.
+
+FORBID_MOVE
