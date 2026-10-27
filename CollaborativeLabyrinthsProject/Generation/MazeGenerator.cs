@@ -6,65 +6,49 @@ public sealed class MazeGenerator
 {
     private readonly Random _random = new();
 
-    public Floor Generate(
-        int width,
-        int height,
-        int eventCount)
+    public Floor Generate(int eventCount)
+    {
+        var size = (eventCount + 2) * 2;
+        return Generate(size, size, eventCount);
+    }
+
+    public Floor Generate(int width, int height, int eventCount)
     {
         var floor = new Floor(width, height);
 
         FillWithWalls(floor);
 
-        var reservedPositions =
-            new HashSet<Position>();
+        var reservedPositions = new HashSet<Position>();
 
-        var entryPosition =
-            CreatePosition(
-                width,
-                height,
-                reservedPositions);
+        var entryPosition = CreatePosition(
+            width, height, reservedPositions);
 
         floor.EntryPosition = entryPosition;
 
         var previousPosition = entryPosition;
 
         for (var eventNumber = 1;
-             eventNumber <= eventCount;
-             eventNumber++)
+             eventNumber <= eventCount; eventNumber++)
         {
-            var eventPosition =
-                CreatePosition(
-                    width,
-                    height,
-                    reservedPositions);
+            var eventPosition = CreatePosition(
+                width, height, reservedPositions);
 
-            var path =
-                CarvePath(
-                    floor,
-                    previousPosition,
-                    eventPosition);
+            var path = CarvePath(
+                floor, previousPosition, eventPosition);
 
             reservedPositions.UnionWith(path);
 
-            floor.Events.Add(
-                new EventLocation(
-                    eventNumber,
-                    eventPosition));
+            floor.Events.Add(new EventLocation(
+                eventNumber, eventPosition));
 
             previousPosition = eventPosition;
         }
 
-        var exitPosition =
-            CreatePosition(
-                width,
-                height,
-                reservedPositions);
+        var exitPosition = CreatePosition(
+            width, height, reservedPositions);
 
-        var exitPath =
-            CarvePath(
-                floor,
-                previousPosition,
-                exitPosition);
+        var exitPath = CarvePath(
+            floor, previousPosition, exitPosition);
 
         reservedPositions.UnionWith(exitPath);
 
@@ -73,31 +57,24 @@ public sealed class MazeGenerator
         return floor;
     }
 
-    private static void FillWithWalls(
-        Floor floor)
+    private static void FillWithWalls(Floor floor)
     {
         for (var x = 0; x < floor.Width; x++)
         {
             for (var y = 0; y < floor.Height; y++)
             {
-                floor.SetTile(
-                    new Position(x, y),
-                    TileType.Wall);
+                floor.SetTile(new Position(x, y), TileType.Wall);
             }
         }
     }
 
     private Position CreatePosition(
-        int width,
-        int height,
-        HashSet<Position> forbiddenPositions)
+        int width, int height, HashSet<Position> forbiddenPositions)
     {
         while (true)
         {
-            var position =
-                new Position(
-                    _random.Next(1, width - 1),
-                    _random.Next(1, height - 1));
+            var position = new Position(
+                _random.Next(1, width - 1), _random.Next(1, height - 1));
 
             if (!forbiddenPositions.Contains(position))
             {
@@ -107,22 +84,16 @@ public sealed class MazeGenerator
     }
 
     private static IReadOnlyCollection<Position> CarvePath(
-        Floor floor,
-        Position start,
-        Position end)
+        Floor floor, Position start, Position end)
     {
-        var carvedPositions =
-            new List<Position>();
+        var carvedPositions = new List<Position>();
 
         var x = start.X;
         var y = start.Y;
 
-        var current =
-            new Position(x, y);
+        var current = new Position(x, y);
 
-        floor.SetTile(
-            current,
-            TileType.Corridor);
+        floor.SetTile(current, TileType.Corridor);
 
         carvedPositions.Add(current);
 
@@ -130,12 +101,9 @@ public sealed class MazeGenerator
         {
             x += x < end.X ? 1 : -1;
 
-            current =
-                new Position(x, y);
+            current = new Position(x, y);
 
-            floor.SetTile(
-                current,
-                TileType.Corridor);
+            floor.SetTile(current, TileType.Corridor);
 
             carvedPositions.Add(current);
         }
@@ -144,12 +112,9 @@ public sealed class MazeGenerator
         {
             y += y < end.Y ? 1 : -1;
 
-            current =
-                new Position(x, y);
+            current = new Position(x, y);
 
-            floor.SetTile(
-                current,
-                TileType.Corridor);
+            floor.SetTile(current, TileType.Corridor);
 
             carvedPositions.Add(current);
         }

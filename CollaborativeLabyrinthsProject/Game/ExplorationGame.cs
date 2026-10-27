@@ -14,37 +14,25 @@ public sealed class ExplorationGame
     private readonly BufferedTextOutput _output;
 
     private string? _lastCommand;
+    private int _travelledTiles;
 
     public ExplorationGame()
     {
         var source = File.ReadAllText(
-            Path.Combine("Content", "ordered.clab"));
+            Path.Combine("Content", "many-event.clab"));
 
         var configuration = new ClabParser().Parse(source);
 
         _runtime = new FloorRuntime(configuration);
 
-        _floor = new MazeGenerator()
-                .Generate(11, 5, configuration.Events.Count);
+        _floor = new MazeGenerator().Generate(configuration.EventCount);
+        _player = new Player(_floor.EntryPosition);
 
-        _player =
-            new Player(
-                _floor.EntryPosition);
-
-        _registry =
-            new FlagRegistry();
-
+        _registry = new FlagRegistry();
         _output = new BufferedTextOutput();
+        _interpreter = new ClabInterpreter(_registry, _output);
 
-        _interpreter =
-            new ClabInterpreter(
-                _registry,
-                _output);
-
-        _runtime.ExecuteAt(
-            _floor,
-            _player.Position,
-            _interpreter);
+        _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
     }
 
     public void Run()
@@ -52,31 +40,21 @@ public sealed class ExplorationGame
         while (true)
         {
             Render();
-
-            var command =
-                Console.ReadLine();
-
-            if (HandleUtilityCommand(command))
-            {
-                continue;
-            }
-
-            if (TryMove(command))
-            {
-                break;
-            }
+            var command = Console.ReadLine();
+            if (HandleUtilityCommand(command)) { continue; }
+            if (TryMove(command)) { break; }
         }
     }
 
     private void Render()
     {
         Console.Clear();
+        Console.SetCursorPosition(0, 0);
 
         DisplayBufferedMessages();
 
-        var description =
-            new ExplorationTextGenerator()
-                .Generate(_lastCommand);
+        var description = new ExplorationTextGenerator()
+            .Generate(_lastCommand, _travelledTiles);
 
         if (!string.IsNullOrWhiteSpace(description))
         {
@@ -87,9 +65,7 @@ public sealed class ExplorationGame
         Console.WriteLine("Passages:");
 
         foreach (var direction in new DirectionService()
-                     .GetAvailableDirections(
-                         _floor,
-                         _player.Position))
+            .GetAvailableDirections(_floor, _player.Position))
         {
             Console.WriteLine($"- {direction}");
         }
@@ -98,20 +74,15 @@ public sealed class ExplorationGame
         Console.Write("> ");
     }
 
-    private bool HandleUtilityCommand(
-        string? command)
+    private bool HandleUtilityCommand(string? command)
     {
         if (command == "map")
         {
             Console.WriteLine();
-            Console.WriteLine(
-                new DebugMapRenderer()
-                    .Render(
-                        _floor,
-                        _player.Position));
+            Console.WriteLine(new DebugMapRenderer()
+                .Render(_floor, _player.Position));
 
             Console.ReadKey();
-
             return true;
         }
 
@@ -121,75 +92,57 @@ public sealed class ExplorationGame
 
             foreach (var flag in _registry.GetAll())
             {
-                Console.WriteLine(
-                    $"{flag.Key} = {flag.Value}");
+                Console.WriteLine($"{flag.Key} = {flag.Value}");
             }
-
             Console.ReadKey();
-
             return true;
         }
 
         return false;
     }
 
-    private bool TryMove(
-        string? command)
+    private bool TryMove(string? command)
     {
-        var target =
-            command switch
-            {
-                "n" => new Position(
-                    _player.Position.X,
-                    _player.Position.Y - 1),
+        var previousPosition = _player.Position;
 
-                "s" => new Position(
-                    _player.Position.X,
-                    _player.Position.Y + 1),
+        _travelledTiles = ExecuteMovement(command);
 
-                "e" => new Position(
-                    _player.Position.X + 1,
-                    _player.Position.Y),
-
-                "w" => new Position(
-                    _player.Position.X - 1,
-                    _player.Position.Y),
-
-                _ => _player.Position
-            };
-
-        var previousPosition =
-            _player.Position;
-
-        new MovementService()
-            .TryMove(
-                _player,
-                _floor,
-                target);
-
-        var result =
-            _runtime.ExecuteAt(
-                _floor,
-                _player.Position,
-                _interpreter);
+        var result = _runtime.ExecuteAt(
+            _floor, _player.Position, _interpreter);
 
         if (result.MovementForbidden)
         {
             _player.MoveTo(previousPosition);
         }
 
-        _lastCommand = _player.Position != previousPosition ? command : "wall";
+        _lastCommand = _travelledTiles > 0 ? command : "wall";
 
         if (_player.Position == _floor.ExitPosition)
         {
             Console.Clear();
-
             DisplayBufferedMessages();
-
             return true;
         }
 
         return false;
+    }
+
+    private int ExecuteMovement(string? command)
+    {
+        return command switch
+        {
+            "n" => Travel(0, -1),
+            "s" => Travel(0, 1),
+            "e" => Travel(1, 0),
+            "w" => Travel(-1, 0),
+            _ => 0
+        };
+    }
+
+    private int Travel(int deltaX, int deltaY)
+    {
+        return new AutoTravelService()
+            .Travel(_player, _floor, deltaX, deltaY);
     }
 
     private void DisplayBufferedMessages()

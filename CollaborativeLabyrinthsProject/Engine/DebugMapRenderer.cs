@@ -28,14 +28,12 @@ public sealed class DebugMapRenderer
                 }
                 else
                 {
-                    var eventLocation =
-                        floor.Events
-                            .FirstOrDefault(
-                                e => e.Position == position);
+                    var eventLocation = floor.Events
+                        .FirstOrDefault(e => e.Position == position);
 
                     if (eventLocation is not null)
                     {
-                        line += eventLocation.EventNumber.ToString();
+                        line += (eventLocation.EventNumber % 10).ToString();
                     }
                     else
                     {

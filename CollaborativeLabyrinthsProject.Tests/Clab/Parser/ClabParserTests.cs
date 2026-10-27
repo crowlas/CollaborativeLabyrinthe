@@ -244,4 +244,6 @@ EXIT
         Assert.True(
             registry.Get("door_open"));
     }
+
+
 }
