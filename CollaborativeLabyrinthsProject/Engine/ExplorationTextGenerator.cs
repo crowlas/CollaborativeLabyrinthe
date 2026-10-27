@@ -6,10 +6,15 @@ public sealed class ExplorationTextGenerator
     {
         return lastCommand switch
         {
-            "n" => BuildTravelMessage("north", travelledTiles),
-            "s" => BuildTravelMessage("south", travelledTiles),
-            "e" => BuildTravelMessage("east", travelledTiles),
-            "w" => BuildTravelMessage("west", travelledTiles),
+            "n" => "You have walked to the north.",
+            "s" => "You have walked to the south.",
+            "e" => "You have walked to the east.",
+            "w" => "You have walked to the west.",
+
+            "N" => BuildTravelMessage("north", travelledTiles),
+            "S" => BuildTravelMessage("south", travelledTiles),
+            "E" => BuildTravelMessage("east", travelledTiles),
+            "W" => BuildTravelMessage("west", travelledTiles),
 
             "wall" => "You cannot go that way.",
 
@@ -23,4 +28,5 @@ public sealed class ExplorationTextGenerator
             ? $"You travelled {direction}."
             : $"You travelled {direction} for {travelledTiles} tiles.";
     }
+
 }

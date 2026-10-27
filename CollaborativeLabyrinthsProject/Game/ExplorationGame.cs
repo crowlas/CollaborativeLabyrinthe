@@ -2,7 +2,11 @@ using CollaborativeLabyrinthsProject.Clab.Parser;
 using CollaborativeLabyrinthsProject.Engine;
 using CollaborativeLabyrinthsProject.Generation;
 
+
+
 namespace CollaborativeLabyrinthsProject.Game;
+
+
 
 public sealed class ExplorationGame
 {
@@ -13,8 +17,12 @@ public sealed class ExplorationGame
     private readonly ClabInterpreter _interpreter;
     private readonly BufferedTextOutput _output;
 
+
+
     private string? _lastCommand;
     private int _travelledTiles;
+
+
 
     public ExplorationGame()
     {
@@ -74,6 +82,8 @@ public sealed class ExplorationGame
         Console.Write("> ");
     }
 
+
+
     private bool HandleUtilityCommand(string? command)
     {
         if (command == "map")
@@ -83,6 +93,7 @@ public sealed class ExplorationGame
                 .Render(_floor, _player.Position));
 
             Console.ReadKey();
+
             return true;
         }
 
@@ -94,17 +105,16 @@ public sealed class ExplorationGame
             {
                 Console.WriteLine($"{flag.Key} = {flag.Value}");
             }
+
             Console.ReadKey();
             return true;
         }
-
         return false;
     }
 
     private bool TryMove(string? command)
     {
         var previousPosition = _player.Position;
-
         _travelledTiles = ExecuteMovement(command);
 
         var result = _runtime.ExecuteAt(
@@ -127,15 +137,18 @@ public sealed class ExplorationGame
         return false;
     }
 
+
+
     private int ExecuteMovement(string? command)
     {
         return command switch
         {
-            "n" => Travel(0, -1),
-            "s" => Travel(0, 1),
-            "e" => Travel(1, 0),
-            "w" => Travel(-1, 0),
-            _ => 0
+            "N" => Travel(0, -1),
+            "S" => Travel(0, 1),
+            "E" => Travel(1, 0),
+            "W" => Travel(-1, 0),
+
+            _ => MoveOneTile(command)
         };
     }
 
@@ -144,6 +157,36 @@ public sealed class ExplorationGame
         return new AutoTravelService()
             .Travel(_player, _floor, deltaX, deltaY);
     }
+
+    private int MoveOneTile(string? command)
+    {
+        var previousPosition = _player.Position;
+        var target = command switch
+        {
+            "n" => new Position(
+                previousPosition.X,
+                previousPosition.Y - 1),
+
+            "s" => new Position(
+                previousPosition.X,
+                previousPosition.Y + 1),
+
+            "e" => new Position(
+                previousPosition.X + 1,
+                previousPosition.Y),
+
+            "w" => new Position(
+                previousPosition.X - 1,
+                previousPosition.Y),
+
+            _ => previousPosition
+        };
+
+        new MovementService().TryMove(_player, _floor, target);
+        return _player.Position != previousPosition ? 1 : 0;
+    }
+
+
 
     private void DisplayBufferedMessages()
     {
