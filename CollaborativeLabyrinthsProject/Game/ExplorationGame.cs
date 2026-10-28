@@ -12,8 +12,8 @@ public sealed class ExplorationGame
     private readonly FlagRegistry _registry;
     private readonly ClabInterpreter _interpreter;
     private readonly BufferedTextOutput _output;
-
     private readonly ExplorationTextGenerator _feedbackGenerator = new();
+    private readonly MovementService _movementService = new();
 
     private string? _feedback;
 
@@ -29,13 +29,10 @@ public sealed class ExplorationGame
         _runtime = new FloorRuntime(configuration);
 
         _floor = new MazeGenerator().Generate(configuration.EventCount);
-
         _player = new Player(_floor.EntryPosition);
 
         _registry = new FlagRegistry();
-
         _output = new BufferedTextOutput();
-
         _interpreter = new ClabInterpreter(_registry, _output);
 
         _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
@@ -55,15 +52,8 @@ public sealed class ExplorationGame
                 continue;
             }
 
-            if (HandleUtilityCommand(command))
-            {
-                continue;
-            }
-
-            if (TryMove(command))
-            {
-                break;
-            }
+            if (HandleUtilityCommand(command)) continue;
+            if (TryMove(command)) break;
         }
     }
 
@@ -74,17 +64,10 @@ public sealed class ExplorationGame
 
         switch (_viewMode)
         {
-            case ViewMode.Map:
-                RenderMap();
-                break;
+            case ViewMode.Map: RenderMap(); break;
+            case ViewMode.Flags: RenderFlags(); break;
 
-            case ViewMode.Flags:
-                RenderFlags();
-                break;
-
-            default:
-                RenderExploration();
-                break;
+            default: RenderExploration(); break;
         }
     }
 
@@ -178,93 +161,29 @@ public sealed class ExplorationGame
     {
         var previousPosition = _player.Position;
 
-        var travelledTiles = ExecuteMovement(command);
+        var travelledTiles = _movementService.Move(_player, _floor, command);
 
         var result = _runtime.ExecuteAt(
             _floor, _player.Position, _interpreter);
 
-        if (result.MovementForbidden)
-        {
-            _player.MoveTo(previousPosition);
-        }
+        if (result.MovementForbidden) _player.MoveTo(previousPosition);
 
-        _feedback = _feedbackGenerator.Generate(
-            command, travelledTiles);
+        _feedback = _feedbackGenerator.Generate(command, travelledTiles);
 
         if (_player.Position == _floor.ExitPosition)
         {
             Console.Clear();
-
             DisplayBufferedMessages();
-
             return true;
         }
-
         return false;
-    }
-
-    private int ExecuteMovement(
-        string? command)
-    {
-        return command switch
-        {
-            "N" => Travel(0, -1),
-            "S" => Travel(0, 1),
-            "E" => Travel(1, 0),
-            "W" => Travel(-1, 0),
-
-            _ => MoveOneTile(command)
-        };
-    }
-
-    private int Travel(int deltaX, int deltaY)
-    {
-        return new AutoTravelService().Travel(
-            _player, _floor, deltaX, deltaY);
-    }
-
-    private int MoveOneTile(string? command)
-    {
-        var previousPosition = _player.Position;
-
-        var target =
-            command switch
-            {
-                "n" => new Position(
-                    previousPosition.X,
-                    previousPosition.Y - 1),
-
-                "s" => new Position(
-                    previousPosition.X,
-                    previousPosition.Y + 1),
-
-                "e" => new Position(
-                    previousPosition.X + 1,
-                    previousPosition.Y),
-
-                "w" => new Position(
-                    previousPosition.X - 1,
-                    previousPosition.Y),
-
-                _ => previousPosition
-            };
-
-        new MovementService().TryMove(_player, _floor, target);
-        return _player.Position != previousPosition ? 1 : 0;
     }
 
     private void DisplayBufferedMessages()
     {
         var messages = _output.Consume();
+        foreach (var message in messages) Console.WriteLine(message);
+        if (messages.Count > 0) Console.WriteLine();
 
-        foreach (var message in messages)
-        {
-            Console.WriteLine(message);
-        }
-
-        if (messages.Count > 0)
-        {
-            Console.WriteLine();
-        }
     }
 }
