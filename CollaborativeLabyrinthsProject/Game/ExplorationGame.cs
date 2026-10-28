@@ -2,11 +2,7 @@ using CollaborativeLabyrinthsProject.Clab.Parser;
 using CollaborativeLabyrinthsProject.Engine;
 using CollaborativeLabyrinthsProject.Generation;
 
-
-
 namespace CollaborativeLabyrinthsProject.Game;
-
-
 
 public sealed class ExplorationGame
 {
@@ -17,11 +13,8 @@ public sealed class ExplorationGame
     private readonly ClabInterpreter _interpreter;
     private readonly BufferedTextOutput _output;
 
-
-
     private string? _lastCommand;
     private int _travelledTiles;
-
 
 
     public ExplorationGame()
@@ -82,8 +75,6 @@ public sealed class ExplorationGame
         Console.Write("> ");
     }
 
-
-
     private bool HandleUtilityCommand(string? command)
     {
         if (command == "map")
@@ -137,8 +128,6 @@ public sealed class ExplorationGame
         return false;
     }
 
-
-
     private int ExecuteMovement(string? command)
     {
         return command switch
@@ -185,8 +174,6 @@ public sealed class ExplorationGame
         new MovementService().TryMove(_player, _floor, target);
         return _player.Position != previousPosition ? 1 : 0;
     }
-
-
 
     private void DisplayBufferedMessages()
     {
