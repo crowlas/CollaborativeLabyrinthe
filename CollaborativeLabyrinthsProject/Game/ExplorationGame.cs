@@ -103,19 +103,19 @@ public sealed class ExplorationGame
         Console.WriteLine(new DebugMapRenderer()
             .Render(_floor, _player.Position));
 
-        Console.WriteLine();
-        Console.WriteLine("Press ENTER to return.");
-        Console.WriteLine();
-        Console.Write("> ");
+        PressToReturn();
     }
 
     private void RenderFlags()
     {
         foreach (var flag in _registry.GetAll())
-        {
             Console.WriteLine($"{flag.Key} = {flag.Value}");
-        }
 
+        PressToReturn();
+    }
+
+    private static void PressToReturn()
+    {
         Console.WriteLine();
         Console.WriteLine("Press ENTER to return.");
         Console.WriteLine();
@@ -184,6 +184,5 @@ public sealed class ExplorationGame
         var messages = _output.Consume();
         foreach (var message in messages) Console.WriteLine(message);
         if (messages.Count > 0) Console.WriteLine();
-
     }
 }
