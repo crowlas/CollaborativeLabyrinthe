@@ -4,6 +4,16 @@ public sealed class ExplorationTextGenerator
 {
     public string Generate(string? lastCommand, int travelledTiles)
     {
+        if (string.IsNullOrWhiteSpace(lastCommand))
+        {
+            return string.Empty;
+        }
+
+        if (travelledTiles == 0)
+        {
+            return "You cannot go that way.";
+        }
+
         return lastCommand switch
         {
             "n" => "You have walked to the north.",
@@ -15,8 +25,6 @@ public sealed class ExplorationTextGenerator
             "S" => BuildTravelMessage("south", travelledTiles),
             "E" => BuildTravelMessage("east", travelledTiles),
             "W" => BuildTravelMessage("west", travelledTiles),
-
-            "wall" => "You cannot go that way.",
 
             _ => string.Empty
         };
