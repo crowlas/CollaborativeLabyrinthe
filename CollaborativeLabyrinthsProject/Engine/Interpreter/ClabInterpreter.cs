@@ -30,15 +30,16 @@ public sealed class ClabInterpreter
                     break;
 
                 case FlagAssignmentInstruction assign:
-                    _registry.Set(
-                        assign.FlagName,
-                        assign.Value);
+                    _registry.Set(assign.FlagName, assign.Value);
                     break;
 
                 case NumericAssignmentInstruction numeric:
-                    _registry.Set(
-                        numeric.FlagName,
-                        numeric.Value.ToString());
+                    _registry.Set(numeric.FlagName, numeric.Value.ToString());
+                    break;
+
+                case NumericDeltaInstruction delta:
+                    _registry.Set(delta.FlagName,
+                        _registry.GetInt(delta.FlagName) + delta.Delta);
                     break;
 
                 case ForbidMoveInstruction:
@@ -46,17 +47,14 @@ public sealed class ClabInterpreter
                     break;
 
                 case IfInstruction ifInstruction:
-
                     var branch = _evaluator.Evaluate(ifInstruction.Condition)
                         ? ifInstruction.TrueInstructions
                         : ifInstruction.FalseInstructions;
 
                     var result = Execute(branch);
-
-                    movementForbidden |=
-                        result.MovementForbidden;
-
+                    movementForbidden |= result.MovementForbidden;
                     break;
+
                 case EndExplorationInstruction:
                     explorationEnded = true;
                     break;

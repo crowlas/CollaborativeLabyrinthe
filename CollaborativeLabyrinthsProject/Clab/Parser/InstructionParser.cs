@@ -12,6 +12,18 @@ internal static class InstructionParser
             return new ForbidMoveInstruction();
         }
 
+        if (line.Contains(" += "))
+        {
+            var parts = line.Split(" += ");
+            return new NumericDeltaInstruction(parts[0], int.Parse(parts[1]));
+        }
+
+        if (line.Contains(" -= "))
+        {
+            var parts = line.Split(" -= ");
+            return new NumericDeltaInstruction(parts[0], -int.Parse(parts[1]));
+        }
+
         if (line.Contains(" = "))
         {
             var parts = line.Split(" = ");
