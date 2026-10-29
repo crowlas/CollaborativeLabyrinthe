@@ -22,7 +22,7 @@ public sealed class ExplorationGame
     public ExplorationGame()
     {
         var source = File.ReadAllText(
-            Path.Combine("Content", "many-event.clab"));
+            Path.Combine("Content", "composite-conditions.clab"));
 
         var configuration = new ClabParser().Parse(source);
 

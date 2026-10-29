@@ -16,11 +16,16 @@ internal static class InstructionParser
         {
             var parts = line.Split(" = ");
 
-            return new FlagAssignmentInstruction(
-                parts[0],
-                bool.Parse(parts[1]));
-        }
+            if (bool.TryParse(parts[1], out var boolValue))
+            {
+                return new FlagAssignmentInstruction(parts[0], boolValue);
+            }
 
+            if (int.TryParse(parts[1], out var intValue))
+            {
+                return new NumericAssignmentInstruction(parts[0], intValue);
+            }
+        }
         return new DisplayTextInstruction(line);
     }
 }

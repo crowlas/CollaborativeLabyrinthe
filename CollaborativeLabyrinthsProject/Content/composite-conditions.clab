@@ -1,0 +1,24 @@
+ENTRY
+
+You enter a test chamber.
+yellow_crystal = true
+
+EVENT 1
+
+blue_crystal = true
+
+EVENT 2
+
+red_crystal = true
+
+EXIT
+
+IF blue_crystal AND red_crystal AND yellow_crystal
+
+The gate opens.
+
+ELSE
+
+You still need more crystals.
+
+FORBID_MOVE

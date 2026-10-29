@@ -23,7 +23,6 @@ You escape.
 """;
 
         var parser = new ClabParser();
-
         var result = parser.Parse(source);
 
         Assert.NotNull(result);
@@ -44,11 +43,9 @@ You escape.
 """;
 
         var parser = new ClabParser();
-
         var result = parser.Parse(source);
 
-        Assert.Single(
-            result.Entry.Instructions);
+        Assert.Single(result.Entry.Instructions);
     }
 
     [Fact]
@@ -66,11 +63,9 @@ You escape.
 """;
 
         var parser = new ClabParser();
-
         var result = parser.Parse(source);
 
-        Assert.Single(
-            result.Exit.Instructions);
+        Assert.Single(result.Exit.Instructions);
     }
 
     [Fact]
@@ -86,12 +81,10 @@ EXIT
 """;
 
         var parser = new ClabParser();
-
         var result = parser.Parse(source);
 
-        var instruction =
-            Assert.IsType<FlagAssignmentInstruction>(
-                result.Entry.Instructions.Single());
+        var instruction = Assert.IsType<FlagAssignmentInstruction>(
+            result.Entry.Instructions.Single());
 
         Assert.Equal("has_key", instruction.FlagName);
         Assert.True(instruction.Value);
@@ -110,12 +103,10 @@ EXIT
 """;
 
         var parser = new ClabParser();
-
         var result = parser.Parse(source);
 
-        var instruction =
-            Assert.IsType<FlagAssignmentInstruction>(
-                result.Entry.Instructions.Single());
+        var instruction = Assert.IsType<FlagAssignmentInstruction>(
+            result.Entry.Instructions.Single());
 
         Assert.Equal("has_key", instruction.FlagName);
         Assert.False(instruction.Value);
@@ -134,7 +125,6 @@ EXIT
 """;
 
         var parser = new ClabParser();
-
         var result = parser.Parse(source);
 
         Assert.IsType<ForbidMoveInstruction>(
@@ -160,15 +150,12 @@ EXIT
 """;
 
         var parser = new ClabParser();
-
         var result = parser.Parse(source);
 
-        var instruction =
-            Assert.IsType<IfInstruction>(
-                result.Entry.Instructions.Single());
+        var instruction = Assert.IsType<IfInstruction>(
+            result.Entry.Instructions.Single());
 
-        Assert.IsType<FlagCondition>(
-            instruction.Condition);
+        Assert.IsType<FlagCondition>(instruction.Condition);
     }
 
     [Fact]
@@ -193,15 +180,12 @@ EXIT
 
         var result = parser.Parse(source);
 
-        var instruction =
-            Assert.IsType<IfInstruction>(
-                result.Entry.Instructions.Single());
+        var instruction = Assert.IsType<IfInstruction>(
+            result.Entry.Instructions.Single());
 
-        Assert.Single(
-            instruction.TrueInstructions);
+        Assert.Single(instruction.TrueInstructions);
 
-        Assert.Single(
-            instruction.FalseInstructions);
+        Assert.Single(instruction.FalseInstructions);
     }
 
     [Fact]
@@ -223,26 +207,16 @@ EXIT
 """;
 
         var parser = new ClabParser();
-
-        var configuration =
-            parser.Parse(source);
+        var configuration = parser.Parse(source);
 
         var registry = new FlagRegistry();
-
         registry.Set("has_key", true);
 
         var output = new FakeTextOutput();
+        var interpreter = new ClabInterpreter(registry, output);
+        interpreter.Execute(configuration.Entry.Instructions);
 
-        var interpreter =
-            new ClabInterpreter(
-                registry,
-                output);
-
-        interpreter.Execute(
-            configuration.Entry.Instructions);
-
-        Assert.True(
-            registry.Get("door_open"));
+        Assert.True(registry.GetBool("door_open"));
     }
 
 

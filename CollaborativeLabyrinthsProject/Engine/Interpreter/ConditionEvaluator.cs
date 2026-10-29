@@ -16,18 +16,19 @@ public sealed class ConditionEvaluator
         return condition switch
         {
             FlagCondition flag =>
-                _registry.Get(flag.FlagName),
+                _registry.GetBool(flag.FlagName),
+
+            NumericCondition numeric =>
+                _registry.GetInt(numeric.FlagName) >= numeric.Value,
 
             NotCondition not =>
                 !Evaluate(not.InnerCondition),
 
             AndCondition and =>
-                Evaluate(and.Left)
-                && Evaluate(and.Right),
+                Evaluate(and.Left) && Evaluate(and.Right),
 
             OrCondition or =>
-                Evaluate(or.Left)
-                || Evaluate(or.Right),
+                Evaluate(or.Left) || Evaluate(or.Right),
 
             _ => throw new InvalidOperationException(
                 $"Unsupported condition type: {condition.GetType().Name}")

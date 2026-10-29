@@ -35,14 +35,19 @@ public sealed class ClabInterpreter
                         assign.Value);
                     break;
 
+                case NumericAssignmentInstruction numeric:
+                    _registry.Set(
+                        numeric.FlagName,
+                        numeric.Value.ToString());
+                    break;
+
                 case ForbidMoveInstruction:
                     movementForbidden = true;
                     break;
 
                 case IfInstruction ifInstruction:
 
-                    var branch =
-                        _evaluator.Evaluate(ifInstruction.Condition)
+                    var branch = _evaluator.Evaluate(ifInstruction.Condition)
                         ? ifInstruction.TrueInstructions
                         : ifInstruction.FalseInstructions;
 

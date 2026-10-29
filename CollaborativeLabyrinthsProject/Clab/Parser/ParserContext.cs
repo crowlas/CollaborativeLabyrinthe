@@ -6,21 +6,13 @@ internal sealed class ParserContext
 
     public int Index { get; private set; }
 
-    public bool EndOfFile =>
-        Index >= Lines.Length;
+    public bool EndOfFile => Index >= Lines.Length;
 
-    public string CurrentLine =>
-        Lines[Index].Trim();
+    public string CurrentLine => Lines[Index].Trim();
 
-    public ParserContext(string[] lines)
-    {
-        Lines = lines;
-    }
+    public ParserContext(string[] lines) { Lines = lines; }
 
-    public void Next()
-    {
-        Index++;
-    }
+    public void Next() { Index++; }
 
     public bool IsCurrentLineEmpty()
     {

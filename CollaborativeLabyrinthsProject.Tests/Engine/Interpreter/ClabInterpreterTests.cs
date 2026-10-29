@@ -26,7 +26,7 @@ public sealed class ClabInterpreterTests
             new FlagAssignmentInstruction("has_key", true)
         ]);
 
-        Assert.True(registry.Get("has_key"));
+        Assert.True(registry.GetBool("has_key"));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class ClabInterpreterTests
                 [])
         ]);
 
-        Assert.True(registry.Get("door_open"));
+        Assert.True(registry.GetBool("door_open"));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class ClabInterpreterTests
                 ])
         ]);
 
-        Assert.True(registry.Get("blocked"));
+        Assert.True(registry.GetBool("blocked"));
     }
 
     [Fact]
@@ -94,5 +94,55 @@ public sealed class ClabInterpreterTests
         ]);
 
         Assert.Contains("Hello", output.Messages);
+    }
+
+    [Fact]
+    public void Should_Assign_Numeric_Value()
+    {
+        var (registry, _, interpreter) = CreateInterpreter();
+
+        interpreter.Execute(
+        [
+            new NumericAssignmentInstruction("coins", 5)
+        ]);
+
+        Assert.Equal(5, registry.GetInt("coins"));
+    }
+    [Fact]
+    public void Should_Execute_If_When_Numeric_Condition_Is_True()
+    {
+        var (registry, _, interpreter) =
+            CreateInterpreter();
+
+        registry.Set("coins", 5);
+
+        interpreter.Execute(
+        [
+            new IfInstruction(new NumericCondition("coins", 5),
+            [
+                new FlagAssignmentInstruction("can_buy", true)
+            ],
+            [])
+        ]);
+
+        Assert.True(registry.GetBool("can_buy"));
+    }
+    [Fact]
+    public void Should_Execute_Else_When_Numeric_Condition_Is_False()
+    {
+        var (registry, _, interpreter) = CreateInterpreter();
+
+        registry.Set("coins", 2);
+
+        interpreter.Execute(
+        [
+            new IfInstruction(new NumericCondition("coins", 5),
+            [],
+            [
+                new FlagAssignmentInstruction("too_poor", true)
+            ])
+        ]);
+
+        Assert.True(registry.GetBool("too_poor"));
     }
 }

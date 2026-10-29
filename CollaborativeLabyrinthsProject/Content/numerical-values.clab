@@ -1,0 +1,29 @@
+ENTRY
+
+You enter a small room.
+
+coins = 5
+
+EVENT 1
+
+IF coins >= 5
+
+You have enough coins.
+
+ELSE
+
+You do not have enough coins.
+
+EVENT 2
+
+IF coins >= 10
+
+You are rich.
+
+ELSE
+
+You need more coins.
+
+EXIT
+
+You leave the room.

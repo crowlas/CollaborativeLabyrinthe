@@ -1,0 +1,162 @@
+ENTRY
+
+You enter the Crystal Maze.
+
+A stone gate blocks the exit.
+
+Legends say that four crystals are required to leave this place.
+
+EVENT 1
+
+You find two gold coins.
+
+coins = 2
+
+EVENT 2
+
+You discover a blue crystal hidden behind a fallen pillar.
+
+blue_crystal = true
+
+EVENT 3
+
+You find three gold coins.
+
+coins = 3
+
+EVENT 4
+
+A merchant sits beside an old campfire.
+
+IF coins >= 5
+
+IF merchant_crystal_bought
+
+The merchant has nothing more to sell.
+
+ELSE
+
+The merchant sells you a green crystal.
+
+green_crystal = true
+merchant_crystal_bought = true
+
+ELSE
+
+The merchant offers a green crystal.
+
+"I will trade it for five coins."
+
+EVENT 5
+
+You discover a red crystal embedded in a wall.
+
+red_crystal = true
+
+EVENT 6
+
+You find four gold coins.
+
+coins = 4
+
+EVENT 7
+
+An old wanderer studies a map.
+
+IF coins >= 5
+
+IF exit_hint_bought
+
+The wanderer has already told you everything he knows.
+
+ELSE
+
+The wanderer reveals the location of the exit.
+
+exit_hint_bought = true
+
+ELSE
+
+The wanderer says:
+
+"For five coins, I can tell you where the exit is."
+
+EVENT 8
+
+You find five gold coins.
+
+coins = 5
+
+EVENT 9
+
+A ruined shrine contains a yellow crystal.
+
+yellow_crystal = true
+
+EVENT 10
+
+You discover an abandoned backpack.
+
+Inside lies a purple crystal.
+
+purple_crystal = true
+
+EVENT 11
+
+The room is empty except for strange markings.
+
+EVENT 12
+
+You find traces of previous adventurers.
+
+EVENT 13
+
+A collapsed corridor forces you to turn back.
+
+EVENT 14
+
+You discover an underground lake.
+
+EVENT 15
+
+A dusty journal describes explorers searching for crystals.
+
+EXIT
+
+IF blue_crystal
+
+IF red_crystal
+
+IF yellow_crystal
+
+IF green_crystal
+
+The stone gate reacts to the four crystals.
+
+The gate opens.
+
+You escape from the labyrinth.
+
+ELSE
+
+Four crystals are required to open the gate.
+
+FORBID_MOVE
+
+ELSE
+
+Four crystals are required to open the gate.
+
+FORBID_MOVE
+
+ELSE
+
+Four crystals are required to open the gate.
+
+FORBID_MOVE
+
+ELSE
+
+Four crystals are required to open the gate.
+
+FORBID_MOVE

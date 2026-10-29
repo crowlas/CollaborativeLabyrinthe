@@ -13,8 +13,7 @@ public sealed class ConditionEvaluatorTests
 
         var evaluator = new ConditionEvaluator(registry);
 
-        Assert.True(
-            evaluator.Evaluate(new FlagCondition("has_key")));
+        Assert.True(evaluator.Evaluate(new FlagCondition("has_key")));
     }
 
     [Fact]
@@ -25,10 +24,8 @@ public sealed class ConditionEvaluatorTests
 
         var evaluator = new ConditionEvaluator(registry);
 
-        Assert.False(
-            evaluator.Evaluate(
-                new NotCondition(
-                    new FlagCondition("has_key"))));
+        Assert.False(evaluator.Evaluate(new NotCondition(
+            new FlagCondition("has_key"))));
     }
 
     [Fact]
@@ -41,11 +38,8 @@ public sealed class ConditionEvaluatorTests
 
         var evaluator = new ConditionEvaluator(registry);
 
-        Assert.True(
-            evaluator.Evaluate(
-                new AndCondition(
-                    new FlagCondition("a"),
-                    new FlagCondition("b"))));
+        Assert.True(evaluator.Evaluate(new AndCondition(
+            new FlagCondition("a"), new FlagCondition("b"))));
     }
 
     [Fact]
@@ -58,11 +52,8 @@ public sealed class ConditionEvaluatorTests
 
         var evaluator = new ConditionEvaluator(registry);
 
-        Assert.False(
-            evaluator.Evaluate(
-                new AndCondition(
-                    new FlagCondition("a"),
-                    new FlagCondition("b"))));
+        Assert.False(evaluator.Evaluate(new AndCondition(
+            new FlagCondition("a"), new FlagCondition("b"))));
     }
 
     [Fact]
@@ -75,10 +66,40 @@ public sealed class ConditionEvaluatorTests
 
         var evaluator = new ConditionEvaluator(registry);
 
-        Assert.True(
-            evaluator.Evaluate(
-                new OrCondition(
-                    new FlagCondition("a"),
-                    new FlagCondition("b"))));
+        Assert.True(evaluator.Evaluate(new OrCondition(
+            new FlagCondition("a"), new FlagCondition("b"))));
     }
+
+    [Fact]
+    public void Should_Evaluate_Numeric_Condition()
+    {
+        var registry = new FlagRegistry();
+
+        registry.Set("coins", 5);
+
+        var evaluator = new ConditionEvaluator(registry);
+
+        var condition = new NumericCondition("coins", 5);
+
+        var result = evaluator.Evaluate(condition);
+
+        Assert.True(result);
+    }
+
+    [Fact]
+    public void Should_Return_False_When_Number_Is_Too_Low()
+    {
+        var registry = new FlagRegistry();
+
+        registry.Set("coins", 2);
+
+        var evaluator = new ConditionEvaluator(registry);
+
+        var condition = new NumericCondition("coins", 5);
+
+        var result = evaluator.Evaluate(condition);
+
+        Assert.False(result);
+    }
+
 }
