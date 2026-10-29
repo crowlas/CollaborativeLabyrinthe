@@ -25,25 +25,19 @@ Goodbye
 """;
 
         var parser = new ClabParser();
+        var configuration = parser.Parse(source);
 
-        var configuration =
-            parser.Parse(source);
-
-        Assert.Single(
-            configuration.Events);
+        Assert.Single(configuration.Events);
     }
 
     [Fact]
     public void Should_Create_Default_Entry_When_Missing()
     {
         var parser = new ClabParser();
+        var configuration = parser.Parse(string.Empty);
 
-        var configuration =
-            parser.Parse(string.Empty);
-
-        var instruction =
-            Assert.IsType<DisplayTextInstruction>(
-                configuration.Entry.Instructions.Single());
+        var instruction = Assert.IsType<DisplayTextInstruction>(
+            configuration.Entry.Instructions.Single());
 
         Assert.Equal(ClabDefaults.EntryText, instruction.Text);
     }
@@ -52,13 +46,10 @@ Goodbye
     public void Should_Create_Default_Exit_When_Missing()
     {
         var parser = new ClabParser();
+        var configuration = parser.Parse(string.Empty);
 
-        var configuration =
-            parser.Parse(string.Empty);
-
-        var instruction =
-            Assert.IsType<DisplayTextInstruction>(
-                configuration.Exit.Instructions.Single());
+        var instruction = Assert.IsType<DisplayTextInstruction>(
+            configuration.Exit.Instructions.Single());
 
         Assert.Equal(ClabDefaults.ExitText, instruction.Text);
     }

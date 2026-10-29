@@ -25,8 +25,10 @@ public sealed class ClabInterpreter
         {
             switch (instruction)
             {
-                case DisplayTextInstruction text:
-                    _output.WriteLine(text.Text);
+                case DisplayTextInstruction display:
+                    var text = new TextInterpolator().Interpolate(
+                        display.Text, _registry);
+                    _output.WriteLine(text);
                     break;
 
                 case FlagAssignmentInstruction assign:

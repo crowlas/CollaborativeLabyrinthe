@@ -1,0 +1,5 @@
+EVENT 1
+
+coins += 2
+
+You look at the $coins coins in your pouch.

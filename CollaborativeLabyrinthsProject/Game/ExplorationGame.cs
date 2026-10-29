@@ -22,7 +22,7 @@ public sealed class ExplorationGame
     public ExplorationGame()
     {
         var source = File.ReadAllText(
-            Path.Combine("Content", "increase-numerical.clab"));
+            Path.Combine("Content", "interpolation.clab"));
 
         var configuration = new ClabParser().Parse(source);
 
