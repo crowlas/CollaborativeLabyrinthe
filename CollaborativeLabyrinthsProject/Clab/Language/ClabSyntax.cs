@@ -16,13 +16,11 @@ public static class ClabSyntax
 
     public static bool IsEvent(string line)
     {
-        return line.StartsWith(
-            $"{ClabKeywords.Event} ");
+        return line.StartsWith(ClabKeywords.Event);
     }
 
     public static bool IsIf(string line)
     {
-        return line.StartsWith(
-            $"{ClabKeywords.If} ");
+        return line.StartsWith(ClabKeywords.If);
     }
 }

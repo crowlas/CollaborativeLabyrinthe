@@ -6,7 +6,6 @@ public sealed class ClabInterpreter
 {
     private readonly FlagRegistry _registry;
     private readonly ConditionEvaluator _evaluator;
-
     private readonly ITextOutput _output;
 
     public ClabInterpreter(FlagRegistry registry, ITextOutput output)
@@ -20,6 +19,8 @@ public sealed class ClabInterpreter
     {
         var movementForbidden = false;
         var explorationEnded = false;
+        string? teleportDestination = null;
+        string? teleportMessage = null;
 
         foreach (var instruction in instructions)
         {
@@ -48,13 +49,25 @@ public sealed class ClabInterpreter
                     movementForbidden = true;
                     break;
 
+                case TeleportInstruction teleport:
+
+                    teleportDestination = teleport.Destination;
+                    teleportMessage = teleport.Message;
+
+                    return new InterpreterResult(
+                        movementForbidden, explorationEnded,
+                        teleportDestination, teleportMessage);
+
                 case IfInstruction ifInstruction:
                     var branch = _evaluator.Evaluate(ifInstruction.Condition)
                         ? ifInstruction.TrueInstructions
                         : ifInstruction.FalseInstructions;
 
                     var result = Execute(branch);
-                    movementForbidden |= result.MovementForbidden;
+                    explorationEnded |= result.ExplorationEnded;
+
+                    teleportDestination ??= result.TeleportDestination;
+                    teleportMessage ??= result.TeleportMessage;
                     break;
 
                 case EndExplorationInstruction:
@@ -63,6 +76,7 @@ public sealed class ClabInterpreter
             }
         }
 
-        return new InterpreterResult(movementForbidden, explorationEnded);
+        return new InterpreterResult(movementForbidden, explorationEnded,
+            teleportDestination, teleportMessage);
     }
 }

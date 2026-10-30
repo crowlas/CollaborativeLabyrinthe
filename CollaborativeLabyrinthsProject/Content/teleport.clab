@@ -1,0 +1,21 @@
+ENTRY
+
+You stand in a circular chamber.
+
+EVENT 1
+
+A glowing portal hums with energy.
+
+You step through it.
+
+TELEPORT EVENT 2
+
+EVENT 3
+
+Another portal stands here. You enter it.
+
+TELEPORT ENTRY
+
+EXIT
+
+You successfully tested teleportation.

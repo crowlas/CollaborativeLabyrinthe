@@ -10,10 +10,8 @@ public sealed class ClabParser
 {
     public FloorConfiguration Parse(string source)
     {
-        var context = new ParserContext(
-            source.Split(
-                Environment.NewLine,
-                StringSplitOptions.None));
+        var context = new ParserContext(source.Split(
+            Environment.NewLine, StringSplitOptions.None));
 
         List<IInstruction>? entryInstructions = null;
         List<IInstruction>? exitInstructions = null;
@@ -91,7 +89,7 @@ public sealed class ClabParser
     {
 
         var eventNumber = int.Parse(context.CurrentLine
-            .Replace($"{ClabKeywords.Event} ", ""));
+            .Replace(ClabKeywords.Event, ""));
 
         context.Next();
 
@@ -115,7 +113,7 @@ public sealed class ClabParser
     {
         var line = context.CurrentLine;
 
-        var conditionText = line.Replace($"{ClabKeywords.If} ", "");
+        var conditionText = line.Replace(ClabKeywords.If, "");
         var condition = ConditionParser.Parse(conditionText);
 
         context.Next();

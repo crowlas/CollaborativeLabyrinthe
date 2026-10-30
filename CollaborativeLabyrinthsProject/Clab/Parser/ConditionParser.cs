@@ -27,10 +27,10 @@ internal static class ConditionParser
             return new NumericCondition(parts[0].Trim(), int.Parse(parts[1].Trim()));
         }
 
-        if (text.StartsWith($"{ClabKeywords.Not} "))
+        if (text.StartsWith(ClabKeywords.Not))
         {
             return new NotCondition(new FlagCondition(
-                text.Replace($"{ClabKeywords.Not} ", "")));
+                text.Replace(ClabKeywords.Not, "")));
         }
 
         return new FlagCondition(text);

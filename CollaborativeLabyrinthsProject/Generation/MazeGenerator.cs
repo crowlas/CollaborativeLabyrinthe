@@ -24,22 +24,18 @@ public sealed class MazeGenerator
             width, height, reservedPositions);
 
         floor.EntryPosition = entryPosition;
-
         var previousPosition = entryPosition;
 
-        for (var eventNumber = 1;
-             eventNumber <= eventCount; eventNumber++)
+        for (var eventNumber = 1; eventNumber <= eventCount; eventNumber++)
         {
             var eventPosition = CreatePosition(
                 width, height, reservedPositions);
 
-            var path = CarvePath(
-                floor, previousPosition, eventPosition);
+            var path = CarvePath(floor, previousPosition, eventPosition);
 
             reservedPositions.UnionWith(path);
 
-            floor.Events.Add(new EventLocation(
-                eventNumber, eventPosition));
+            floor.Events.Add(new EventLocation(eventNumber, eventPosition));
 
             previousPosition = eventPosition;
         }

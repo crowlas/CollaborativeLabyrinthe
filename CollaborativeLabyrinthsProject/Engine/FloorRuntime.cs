@@ -30,9 +30,8 @@ public sealed class FloorRuntime
         return new EventDefinition(
             eventNumber,
             [
-                new DisplayTextInstruction(
-                firstVisit
-                    ? $"You found a mark left by a previous adventurer. \"{eventNumber}\""
+                new DisplayTextInstruction(firstVisit ?
+                    $"You found a mark left by a previous adventurer. \"{eventNumber}\""
                     : $"This place is marked with the number {eventNumber}.")
             ]);
     }
@@ -55,14 +54,14 @@ public sealed class FloorRuntime
 
         if (eventLocation is null)
         {
-            return new InterpreterResult(false, false);
+            return new InterpreterResult(false, false, null, null);
         }
 
         var eventDefinition = GetEvent(eventLocation.EventNumber);
 
         if (eventDefinition is null)
         {
-            return new InterpreterResult(false, false);
+            return new InterpreterResult(false, false, null, null);
         }
 
         return interpreter.Execute(eventDefinition.Instructions);

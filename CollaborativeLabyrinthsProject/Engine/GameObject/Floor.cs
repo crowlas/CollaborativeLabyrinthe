@@ -1,3 +1,5 @@
+using CollaborativeLabyrinthsProject.Clab.Language;
+
 namespace CollaborativeLabyrinthsProject.Engine;
 
 public sealed class Floor
@@ -39,8 +41,7 @@ public sealed class Floor
 
     public bool IsWalkable(Position position)
     {
-        return IsInside(position)
-            && GetTile(position) == TileType.Corridor;
+        return IsInside(position) && GetTile(position) == TileType.Corridor;
     }
 
     public int? GetEventNumberAt(Position position)
@@ -52,5 +53,27 @@ public sealed class Floor
     {
         return Events.FirstOrDefault(
             e => e.Position == position);
+    }
+
+    public Position GetPointOfInterest(string destination)
+    {
+        if (destination == ClabKeywords.Entry)
+        {
+            return EntryPosition;
+        }
+
+        if (destination == ClabKeywords.Exit)
+        {
+            return ExitPosition;
+        }
+
+        if (destination.StartsWith(ClabKeywords.Event))
+        {
+            var eventNumber = int.Parse(destination.Replace(ClabKeywords.Event, ""));
+
+            return Events.Single(e => e.EventNumber == eventNumber).Position;
+        }
+
+        throw new InvalidOperationException($"Unknown destination '{destination}'.");
     }
 }

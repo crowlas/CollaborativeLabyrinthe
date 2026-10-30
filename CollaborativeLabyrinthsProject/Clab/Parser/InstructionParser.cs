@@ -12,6 +12,14 @@ internal static class InstructionParser
             return new ForbidMoveInstruction();
         }
 
+        if (line.StartsWith(ClabKeywords.teleport))
+        {
+            var parts = line.Split(" : ", 2, StringSplitOptions.None);
+            var destination = parts[0].Replace(ClabKeywords.teleport, "");
+            var message = parts.Length > 1 ? parts[1] : null;
+            return new TeleportInstruction(destination, message);
+        }
+
         if (line.Contains(" += "))
         {
             var parts = line.Split(" += ");

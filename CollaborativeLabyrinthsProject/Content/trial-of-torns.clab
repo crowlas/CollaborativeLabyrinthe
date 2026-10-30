@@ -1,0 +1,95 @@
+ENTRY
+
+You awaken inside the Trial of Thorns.
+
+The ancient inscription reads:
+
+"Only those who survive the trials may claim freedom."
+
+hp = 100
+
+You currently have $hp health.
+
+EVENT 1
+
+A dart trap fires from a hidden hole.
+
+hp -= 20
+
+You now have $hp health.
+
+EVENT 2
+
+A hidden blade swings from the ceiling.
+
+hp -= 15
+
+You now have $hp health.
+
+EVENT 3
+
+The floor collapses beneath you.
+
+hp -= 30
+
+You now have $hp health.
+
+EVENT 4
+
+Poisonous needles emerge from the wall.
+
+hp -= 25
+
+You now have $hp health.
+
+EVENT 5
+
+A heavy stone crashes onto your shoulder.
+
+hp -= 20
+
+You now have $hp health.
+
+EVENT 6
+
+You discover an abandoned medical kit.
+
+hp += 10
+
+You recover some strength.
+
+You now have $hp health.
+
+EVENT 7
+
+A spear trap narrowly misses your chest.
+
+hp -= 10
+
+You now have $hp health.
+
+EVENT 8
+
+You find a healing fountain.
+
+hp += 25
+
+You feel refreshed.
+
+You now have $hp health.
+
+EXIT
+
+IF hp >= 1
+
+You limp through the final doorway.
+
+Despite your wounds, you survived the Trial of Thorns.
+
+ELSE
+
+Your wounds are too severe.
+
+You must return to the entrance and begin again.
+
+FORBID_MOVE

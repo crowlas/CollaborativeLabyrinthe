@@ -15,6 +15,9 @@ public sealed class ExplorationGame
     private readonly ExplorationTextGenerator _feedbackGenerator = new();
     private readonly MovementService _movementService = new();
 
+    private string? _pendingTeleportDestination;
+    private string? _pendingTeleportMessage;
+
     private string? _feedback;
 
     private ViewMode _viewMode = ViewMode.Exploration;
@@ -22,7 +25,7 @@ public sealed class ExplorationGame
     public ExplorationGame()
     {
         var source = File.ReadAllText(
-            Path.Combine("Content", "interpolation.clab"));
+            Path.Combine("Content", "teleport.clab"));
 
         var configuration = new ClabParser().Parse(source);
 
@@ -46,6 +49,12 @@ public sealed class ExplorationGame
 
             var command = Console.ReadLine();
 
+            if (_viewMode == ViewMode.Teleport)
+            {
+                HandleTeleport();
+                continue;
+            }
+
             if (_viewMode != ViewMode.Exploration)
             {
                 ReturnToExploration();
@@ -66,9 +75,17 @@ public sealed class ExplorationGame
         {
             case ViewMode.Map: RenderMap(); break;
             case ViewMode.Flags: RenderFlags(); break;
+            case ViewMode.Teleport: RenderTeleport(_pendingTeleportMessage!); break;
 
             default: RenderExploration(); break;
         }
+    }
+
+    private void RenderTeleport(String message)
+    {
+        DisplayBufferedMessages();
+        Console.WriteLine(message);
+        PressToReturn();
     }
 
     private void RenderExploration()
@@ -122,6 +139,20 @@ public sealed class ExplorationGame
         Console.Write("> ");
     }
 
+    private void HandleTeleport()
+    {
+        var destination = _floor.GetPointOfInterest(
+            _pendingTeleportDestination!);
+
+        _player.MoveTo(destination);
+
+        _pendingTeleportDestination = null;
+        _pendingTeleportMessage = null;
+
+        _viewMode = ViewMode.Exploration;
+        _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
+    }
+
     private bool HandleUtilityCommand(string? command)
     {
         if (command == "map")
@@ -160,11 +191,18 @@ public sealed class ExplorationGame
     private bool TryMove(string? command)
     {
         var previousPosition = _player.Position;
-
         var travelledTiles = _movementService.Move(_player, _floor, command);
 
         var result = _runtime.ExecuteAt(
             _floor, _player.Position, _interpreter);
+
+        if (result.TeleportDestination is not null)
+        {
+            _pendingTeleportDestination = result.TeleportDestination;
+            _pendingTeleportMessage = result.TeleportMessage ?? $"You travel to an unknown place.";
+            _viewMode = ViewMode.Teleport;
+            return false;
+        }
 
         if (result.MovementForbidden) _player.MoveTo(previousPosition);
 
