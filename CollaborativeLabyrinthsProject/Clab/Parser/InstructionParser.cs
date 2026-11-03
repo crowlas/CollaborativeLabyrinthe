@@ -7,45 +7,65 @@ internal static class InstructionParser
 {
     public static IInstruction Parse(string line)
     {
-        if (line == ClabKeywords.ForbidMove)
-        {
-            return new ForbidMoveInstruction();
-        }
+        if (line == ClabKeywords.ForbidMove) return new ForbidMoveInstruction();
 
-        if (line.StartsWith(ClabKeywords.teleport))
-        {
-            var parts = line.Split(" : ", 2, StringSplitOptions.None);
-            var destination = parts[0].Replace(ClabKeywords.teleport, "");
-            var message = parts.Length > 1 ? parts[1] : null;
-            return new TeleportInstruction(destination, message);
-        }
+        var teleport = ParseTeleport(line);
+        if (teleport is not null) return teleport;
 
-        if (line.Contains(" += "))
-        {
-            var parts = line.Split(" += ");
-            return new NumericDeltaInstruction(parts[0], int.Parse(parts[1]));
-        }
+        var delta = ParseNumericDelta(line);
+        if (delta is not null) return delta;
 
-        if (line.Contains(" -= "))
-        {
-            var parts = line.Split(" -= ");
-            return new NumericDeltaInstruction(parts[0], -int.Parse(parts[1]));
-        }
+        var assignment = ParseAssignment(line);
+        if (assignment is not null) return assignment;
 
-        if (line.Contains(" = "))
-        {
-            var parts = line.Split(" = ");
-
-            if (bool.TryParse(parts[1], out var boolValue))
-            {
-                return new FlagAssignmentInstruction(parts[0], boolValue);
-            }
-
-            if (int.TryParse(parts[1], out var intValue))
-            {
-                return new NumericAssignmentInstruction(parts[0], intValue);
-            }
-        }
         return new DisplayTextInstruction(line);
+    }
+
+    private static TeleportInstruction? ParseTeleport(string line)
+    {
+        if (!line.StartsWith(ClabKeywords.Teleport)) return null;
+
+        var destination = line.Replace(ClabKeywords.Teleport, string.Empty);
+        return new TeleportInstruction(destination);
+    }
+
+    private static NumericDeltaInstruction? ParseNumericDelta(string line)
+    {
+        if (TrySplit(line, ClabOperators.Increment, out var flag, out var value))
+            return new NumericDeltaInstruction(flag, int.Parse(value));
+
+
+        if (TrySplit(line, ClabOperators.Decrement, out flag, out value))
+            return new NumericDeltaInstruction(flag, -int.Parse(value));
+
+        return null;
+    }
+
+    private static IInstruction? ParseAssignment(string line)
+    {
+        if (!TrySplit(line, ClabOperators.Assign, out var flag, out var value)) return null;
+
+        if (bool.TryParse(value, out var boolValue))
+            return new FlagAssignmentInstruction(flag, boolValue);
+
+        if (int.TryParse(value, out var intValue))
+            return new NumericAssignmentInstruction(flag, intValue);
+
+        return null;
+    }
+
+    private static bool TrySplit(string text, string separator, out string left, out string right)
+    {
+        if (!text.Contains(separator))
+        {
+            left = string.Empty;
+            right = string.Empty;
+            return false;
+        }
+
+        var parts = text.Split(separator, 2, StringSplitOptions.None);
+        left = parts[0];
+        right = parts[1];
+        return true;
     }
 }

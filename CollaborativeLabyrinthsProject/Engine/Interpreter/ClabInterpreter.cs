@@ -20,7 +20,6 @@ public sealed class ClabInterpreter
         var movementForbidden = false;
         var explorationEnded = false;
         string? teleportDestination = null;
-        string? teleportMessage = null;
 
         foreach (var instruction in instructions)
         {
@@ -41,8 +40,7 @@ public sealed class ClabInterpreter
                     break;
 
                 case NumericDeltaInstruction delta:
-                    _registry.Set(delta.FlagName,
-                        _registry.GetInt(delta.FlagName) + delta.Delta);
+                    _registry.Set(delta.FlagName, _registry.GetInt(delta.FlagName) + delta.Delta);
                     break;
 
                 case ForbidMoveInstruction:
@@ -50,13 +48,7 @@ public sealed class ClabInterpreter
                     break;
 
                 case TeleportInstruction teleport:
-
-                    teleportDestination = teleport.Destination;
-                    teleportMessage = teleport.Message;
-
-                    return new InterpreterResult(
-                        movementForbidden, explorationEnded,
-                        teleportDestination, teleportMessage);
+                    return new InterpreterResult(movementForbidden, explorationEnded, teleport.Destination);
 
                 case IfInstruction ifInstruction:
                     var branch = _evaluator.Evaluate(ifInstruction.Condition)
@@ -67,7 +59,6 @@ public sealed class ClabInterpreter
                     explorationEnded |= result.ExplorationEnded;
 
                     teleportDestination ??= result.TeleportDestination;
-                    teleportMessage ??= result.TeleportMessage;
                     break;
 
                 case EndExplorationInstruction:
@@ -76,7 +67,6 @@ public sealed class ClabInterpreter
             }
         }
 
-        return new InterpreterResult(movementForbidden, explorationEnded,
-            teleportDestination, teleportMessage);
+        return new InterpreterResult(movementForbidden, explorationEnded, teleportDestination);
     }
 }

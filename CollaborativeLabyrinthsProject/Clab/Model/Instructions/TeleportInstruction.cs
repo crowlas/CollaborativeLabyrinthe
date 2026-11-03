@@ -4,11 +4,8 @@ public sealed class TeleportInstruction : IInstruction
 {
     public string Destination { get; }
 
-    public string? Message { get; }
-
-    public TeleportInstruction(string destination, string? message)
+    public TeleportInstruction(string destination)
     {
         Destination = destination;
-        Message = message;
     }
 }

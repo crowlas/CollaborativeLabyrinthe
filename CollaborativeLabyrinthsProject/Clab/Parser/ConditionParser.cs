@@ -9,11 +9,11 @@ internal static class ConditionParser
     {
         text = text.Trim();
 
-        var andCondition = ParseBinaryCondition(text, ClabKeywords.And,
+        var andCondition = ParseBinaryCondition(text, ClabOperators.And,
             (left, right) => new AndCondition(left, right));
         if (andCondition is not null) return andCondition;
 
-        var orCondition = ParseBinaryCondition(text, ClabKeywords.Or,
+        var orCondition = ParseBinaryCondition(text, ClabOperators.Or,
             (left, right) => new OrCondition(left, right));
         if (orCondition is not null) return orCondition;
 
@@ -38,7 +38,7 @@ internal static class ConditionParser
 
     private static ICondition? ParseNumericCondition(string text)
     {
-        if (!TrySplit(text, ClabKeywords.GreaterOrEqual, out var left, out var right)) return null;
+        if (!TrySplit(text, ClabOperators.GreaterOrEqual, out var left, out var right)) return null;
         return new NumericCondition(left.Trim(), int.Parse(right.Trim()));
     }
 

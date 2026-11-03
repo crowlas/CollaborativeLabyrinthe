@@ -16,7 +16,6 @@ public sealed class ExplorationGame
     private readonly MovementService _movementService = new();
 
     private string? _pendingTeleportDestination;
-    private string? _pendingTeleportMessage;
 
     private string? _feedback;
 
@@ -24,8 +23,7 @@ public sealed class ExplorationGame
 
     public ExplorationGame()
     {
-        var source = File.ReadAllText(
-            Path.Combine("Content", "teleport.clab"));
+        var source = File.ReadAllText(Path.Combine("Content", "teleport.clab"));
 
         var configuration = new ClabParser().Parse(source);
 
@@ -70,21 +68,19 @@ public sealed class ExplorationGame
     {
         Console.Clear();
         Console.WriteLine();
-
         switch (_viewMode)
         {
             case ViewMode.Map: RenderMap(); break;
             case ViewMode.Flags: RenderFlags(); break;
-            case ViewMode.Teleport: RenderTeleport(_pendingTeleportMessage!); break;
-
+            case ViewMode.Teleport: RenderTeleport(); break;
             default: RenderExploration(); break;
         }
     }
 
-    private void RenderTeleport(String message)
+    private void RenderTeleport()
     {
         DisplayBufferedMessages();
-        Console.WriteLine(message);
+        Console.WriteLine();
         PressToReturn();
     }
 
@@ -97,9 +93,7 @@ public sealed class ExplorationGame
             Console.WriteLine(_feedback);
             Console.WriteLine();
         }
-
         RenderPassages();
-
         Console.WriteLine();
         Console.Write("> ");
     }
@@ -119,7 +113,6 @@ public sealed class ExplorationGame
     {
         Console.WriteLine(new DebugMapRenderer()
             .Render(_floor, _player.Position));
-
         PressToReturn();
     }
 
@@ -127,7 +120,6 @@ public sealed class ExplorationGame
     {
         foreach (var flag in _registry.GetAll())
             Console.WriteLine($"{flag.Key} = {flag.Value}");
-
         PressToReturn();
     }
 
@@ -141,14 +133,9 @@ public sealed class ExplorationGame
 
     private void HandleTeleport()
     {
-        var destination = _floor.GetPointOfInterest(
-            _pendingTeleportDestination!);
-
+        var destination = _floor.GetPointOfInterest(_pendingTeleportDestination!);
         _player.MoveTo(destination);
-
         _pendingTeleportDestination = null;
-        _pendingTeleportMessage = null;
-
         _viewMode = ViewMode.Exploration;
         _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
     }
@@ -199,7 +186,6 @@ public sealed class ExplorationGame
         if (result.TeleportDestination is not null)
         {
             _pendingTeleportDestination = result.TeleportDestination;
-            _pendingTeleportMessage = result.TeleportMessage ?? $"You travel to an unknown place.";
             _viewMode = ViewMode.Teleport;
             return false;
         }

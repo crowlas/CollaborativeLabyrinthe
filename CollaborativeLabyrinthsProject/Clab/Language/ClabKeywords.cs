@@ -14,13 +14,7 @@ public static class ClabKeywords
 
     public const string ForbidMove = "FORBID_MOVE";
 
-    public const string teleport = "TELEPORT ";
+    public const string Teleport = "TELEPORT ";
 
     public const string Not = "NOT ";
-
-    public const string And = " AND ";
-
-    public const string Or = " OR ";
-
-    public const string GreaterOrEqual = ">=";
 }

@@ -1,6 +1,5 @@
 using CollaborativeLabyrinthsProject.Clab.Language;
 using CollaborativeLabyrinthsProject.Clab.Model;
-using CollaborativeLabyrinthsProject.Clab.Model.Conditions;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 
 
@@ -62,47 +61,39 @@ public sealed class ClabParser
             new BlockDefinition(exitInstructions));
     }
 
-    private static List<IInstruction> ParseBlock(
-        ParserContext context)
+    private static List<IInstruction> ParseBlock(ParserContext context)
     {
         var instructions = new List<IInstruction>();
-
         while (!context.EndOfFile)
         {
-
             if (string.IsNullOrWhiteSpace(context.CurrentLine))
             {
                 context.Next();
                 continue;
             }
 
-            if (IsBlockBoundary(context.CurrentLine)) { break; }
-
+            if (IsBlockBoundary(context.CurrentLine)) break;
             instructions.Add(ParseInstruction(context));
         }
 
         return instructions;
     }
 
-    private static EventDefinition ParseEvent(
-        ParserContext context)
+    private static EventDefinition ParseEvent(ParserContext context)
     {
-
         var eventNumber = int.Parse(context.CurrentLine
             .Replace(ClabKeywords.Event, ""));
 
         context.Next();
 
         var instructions = ParseBlock(context);
-
         return new EventDefinition(eventNumber, instructions);
     }
 
     private static IInstruction ParseInstruction(ParserContext context)
     {
         var line = context.CurrentLine;
-
-        if (ClabSyntax.IsIf(line)) { return ParseIfInstruction(context); }
+        if (ClabSyntax.IsIf(line)) return ParseIfInstruction(context);
 
         context.Next();
 
@@ -124,8 +115,7 @@ public sealed class ClabParser
         return new IfInstruction(condition, trueInstructions, falseInstructions);
     }
 
-    private static List<IInstruction> ParseIfBranch(
-    ParserContext context)
+    private static List<IInstruction> ParseIfBranch(ParserContext context)
     {
         var instructions = new List<IInstruction>();
 
@@ -137,29 +127,18 @@ public sealed class ClabParser
                 continue;
             }
 
-            if (context.CurrentLine == ClabKeywords.Else)
-            {
-                break;
-            }
-
-            if (IsBlockBoundary(context.CurrentLine))
-            {
-                break;
-            }
-
+            if (context.CurrentLine == ClabKeywords.Else) break;
+            if (IsBlockBoundary(context.CurrentLine)) break;
             instructions.Add(ParseInstruction(context));
         }
 
         return instructions;
     }
 
-    private static List<IInstruction> ParseElseBranchIfPresent(
-    ParserContext context)
+    private static List<IInstruction> ParseElseBranchIfPresent(ParserContext context)
     {
-        if (context.EndOfFile || context.CurrentLine != ClabKeywords.Else)
-        {
-            return [];
-        }
+        if (context.EndOfFile || context.CurrentLine != ClabKeywords.Else) return [];
+
         context.Next();
         return ParseIfBranch(context);
     }
