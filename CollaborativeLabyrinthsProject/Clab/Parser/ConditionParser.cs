@@ -9,11 +9,16 @@ internal static class ConditionParser
     {
         text = text.Trim();
 
-        if (TryParseAndCondition(text, out var andCondition)) return andCondition;
+        var andCondition = ParseBinaryCondition(text, ClabKeywords.And,
+            (left, right) => new AndCondition(left, right));
+        if (andCondition is not null) return andCondition;
 
-        if (TryParseOrCondition(text, out var orCondition)) return orCondition;
+        var orCondition = ParseBinaryCondition(text, ClabKeywords.Or,
+            (left, right) => new OrCondition(left, right));
+        if (orCondition is not null) return orCondition;
 
-        if (TryParseNumericCondition(text, out var numericCondition)) return numericCondition;
+        var numericCondition = ParseNumericCondition(text);
+        if (numericCondition is not null) return numericCondition;
 
         if (text.StartsWith(ClabKeywords.Not))
         {
@@ -24,42 +29,31 @@ internal static class ConditionParser
         return new FlagCondition(text);
     }
 
-    private static bool TryParseAndCondition(string text, out ICondition condition)
+    private static ICondition? ParseBinaryCondition(string text, string separator,
+        Func<ICondition, ICondition, ICondition> factory)
     {
-        if (!text.Contains(ClabKeywords.And))
-        {
-            condition = null!;
-            return false;
-        }
-
-        var parts = text.Split(ClabKeywords.And, 2, StringSplitOptions.None);
-        condition = new AndCondition(Parse(parts[0]), Parse(parts[1]));
-        return true;
+        if (!TrySplit(text, separator, out var left, out var right)) return null;
+        return factory(Parse(left), Parse(right));
     }
 
-    private static bool TryParseOrCondition(string text, out ICondition condition)
+    private static ICondition? ParseNumericCondition(string text)
     {
-        if (!text.Contains(ClabKeywords.Or))
-        {
-            condition = null!;
-            return false;
-        }
-
-        var parts = text.Split(ClabKeywords.Or, 2, StringSplitOptions.None);
-        condition = new OrCondition(Parse(parts[0]), Parse(parts[1]));
-        return true;
+        if (!TrySplit(text, ClabKeywords.GreaterOrEqual, out var left, out var right)) return null;
+        return new NumericCondition(left.Trim(), int.Parse(right.Trim()));
     }
 
-    private static bool TryParseNumericCondition(string text, out ICondition condition)
+    private static bool TrySplit(string text, string separator, out string left, out string right)
     {
-        if (!text.Contains(ClabKeywords.GreaterOrEqual))
+        if (!text.Contains(separator))
         {
-            condition = null!;
+            left = string.Empty;
+            right = string.Empty;
             return false;
         }
 
-        var parts = text.Split(ClabKeywords.GreaterOrEqual, 2, StringSplitOptions.None);
-        condition = new NumericCondition(parts[0].Trim(), int.Parse(parts[1].Trim()));
+        var parts = text.Split(separator, 2, StringSplitOptions.None);
+        left = parts[0];
+        right = parts[1];
         return true;
     }
 }
