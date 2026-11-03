@@ -17,4 +17,10 @@ public static class ClabKeywords
     public const string teleport = "TELEPORT ";
 
     public const string Not = "NOT ";
+
+    public const string And = " AND ";
+
+    public const string Or = " OR ";
+
+    public const string GreaterOrEqual = ">=";
 }
