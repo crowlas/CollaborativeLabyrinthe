@@ -51,7 +51,7 @@ internal static class InstructionParser
         if (int.TryParse(value, out var intValue))
             return new NumericAssignmentInstruction(flag, intValue);
 
-        return null;
+        return new TextAssignmentInstruction(flag, value);
     }
 
     private static bool TrySplit(string text, string separator, out string left, out string right)

@@ -26,9 +26,8 @@ public sealed class ClabInterpreter
             switch (instruction)
             {
                 case DisplayTextInstruction display:
-                    var text = new TextInterpolator().Interpolate(
-                        display.Text, _registry);
-                    _output.WriteLine(text);
+                    _output.WriteLine(new TextInterpolator().Interpolate(
+                        display.Text, _registry));
                     break;
 
                 case FlagAssignmentInstruction assign:
@@ -41,6 +40,10 @@ public sealed class ClabInterpreter
 
                 case NumericDeltaInstruction delta:
                     _registry.Set(delta.FlagName, _registry.GetInt(delta.FlagName) + delta.Delta);
+                    break;
+
+                case TextAssignmentInstruction text:
+                    _registry.Set(text.FlagName, text.Value);
                     break;
 
                 case ForbidMoveInstruction:

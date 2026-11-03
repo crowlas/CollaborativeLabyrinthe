@@ -35,4 +35,10 @@ public sealed class FlagRegistry
     {
         return _flags;
     }
+
+    public string GetText(string flagName)
+    {
+        return _flags.GetValueOrDefault(flagName, string.Empty);
+    }
+
 }
