@@ -100,7 +100,7 @@ public sealed class ExplorationGame
 
     private void RenderPassages()
     {
-        Console.WriteLine("Passages:");
+        Console.WriteLine(GameTexts.Passages);
 
         foreach (var direction in new DirectionService()
             .GetAvailableDirections(_floor, _player.Position))
@@ -126,7 +126,7 @@ public sealed class ExplorationGame
     private static void PressToReturn()
     {
         Console.WriteLine();
-        Console.WriteLine("Press ENTER to return.");
+        Console.WriteLine(GameTexts.PressEnterToReturn);
         Console.WriteLine();
         Console.Write("> ");
     }
@@ -142,19 +142,12 @@ public sealed class ExplorationGame
 
     private bool HandleUtilityCommand(string? command)
     {
-        if (command == "map")
+        switch (command)
         {
-            OpenMap();
-            return true;
+            case GameCommands.Map: OpenMap(); return true;
+            case GameCommands.Flags: OpenFlags(); return true;
+            default: return false;
         }
-
-        if (command == "flags")
-        {
-            OpenFlags();
-            return true;
-        }
-
-        return false;
     }
 
     private void OpenMap()
