@@ -17,4 +17,6 @@ public static class ClabKeywords
     public const string Teleport = "TELEPORT ";
 
     public const string Not = "NOT ";
+
+    public const string AskPlayerInput = "ASK_PLAYER_INPUT ";
 }

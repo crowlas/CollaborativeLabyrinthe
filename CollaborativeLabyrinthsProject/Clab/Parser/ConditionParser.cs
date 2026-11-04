@@ -17,6 +17,11 @@ internal static class ConditionParser
             (left, right) => new OrCondition(left, right));
         if (orCondition is not null) return orCondition;
 
+        if (TrySplit(text, " == ", out var left, out var right))
+        {
+            return new TextCondition(left.Trim(), right.Trim());
+        }
+
         var numericCondition = ParseNumericCondition(text);
         if (numericCondition is not null) return numericCondition;
 

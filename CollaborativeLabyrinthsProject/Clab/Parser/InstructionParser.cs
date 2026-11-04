@@ -9,6 +9,9 @@ internal static class InstructionParser
     {
         if (line == ClabKeywords.ForbidMove) return new ForbidMoveInstruction();
 
+        var askPlayerInput = ParseAskPlayerInput(line);
+        if (askPlayerInput is not null) return askPlayerInput;
+
         var teleport = ParseTeleport(line);
         if (teleport is not null) return teleport;
 
@@ -67,5 +70,12 @@ internal static class InstructionParser
         left = parts[0];
         right = parts[1];
         return true;
+    }
+
+    private static AskPlayerInputInstruction? ParseAskPlayerInput(string line)
+    {
+        if (!line.StartsWith(ClabKeywords.AskPlayerInput)) return null;
+        var variableName = line.Replace(ClabKeywords.AskPlayerInput, string.Empty);
+        return new AskPlayerInputInstruction(variableName);
     }
 }

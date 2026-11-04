@@ -30,6 +30,9 @@ public sealed class ConditionEvaluator
             OrCondition or =>
                 Evaluate(or.Left) || Evaluate(or.Right),
 
+            TextCondition text =>
+                _registry.GetText(text.FlagName) == text.ExpectedValue,
+
             _ => throw new InvalidOperationException(
                 $"Unsupported condition type: {condition.GetType().Name}")
         };

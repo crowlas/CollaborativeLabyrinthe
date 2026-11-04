@@ -1,0 +1,21 @@
+EVENT 1
+
+Which crystal do you inspect?
+
+blue
+red
+yellow
+
+ASK_PLAYER_INPUT player_input
+
+IF player_input == blue
+
+The blue crystal feels cold.
+
+IF player_input == red
+
+The red crystal pulsates with heat.
+
+IF player_input == yellow
+
+The yellow crystal glows softly.

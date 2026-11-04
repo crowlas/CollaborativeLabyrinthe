@@ -1,3 +1,4 @@
+using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Clab.Parser;
 using CollaborativeLabyrinthsProject.Engine;
 using CollaborativeLabyrinthsProject.Generation;
@@ -17,13 +18,18 @@ public sealed class ExplorationGame
 
     private string? _pendingTeleportDestination;
 
+    private bool _waitingForInput;
+
+    private IReadOnlyList<IInstruction>? _pendingInstructions;
+    private string? _requestedInputVariable;
+
     private string? _feedback;
 
     private ViewMode _viewMode = ViewMode.Exploration;
 
     public ExplorationGame()
     {
-        var source = File.ReadAllText(Path.Combine("Content", "teleport.clab"));
+        var source = File.ReadAllText(Path.Combine("Content", "ask-name.clab"));
 
         var configuration = new ClabParser().Parse(source);
 
@@ -46,6 +52,12 @@ public sealed class ExplorationGame
             Render();
 
             var command = Console.ReadLine();
+
+            if (_waitingForInput)
+            {
+                ReadPlayerInput(command);
+                continue;
+            }
 
             if (_viewMode == ViewMode.Teleport)
             {
@@ -73,6 +85,7 @@ public sealed class ExplorationGame
             case ViewMode.Map: RenderMap(); break;
             case ViewMode.Flags: RenderFlags(); break;
             case ViewMode.Teleport: RenderTeleport(); break;
+            case ViewMode.Input: RenderInput(); break;
             default: RenderExploration(); break;
         }
     }
@@ -123,6 +136,13 @@ public sealed class ExplorationGame
         PressToReturn();
     }
 
+    private void RenderInput()
+    {
+        DisplayBufferedMessages();
+        Console.WriteLine();
+        Console.Write("> ");
+    }
+
     private static void PressToReturn()
     {
         Console.WriteLine();
@@ -148,6 +168,22 @@ public sealed class ExplorationGame
             case GameCommands.Flags: OpenFlags(); return true;
             default: return false;
         }
+    }
+
+    private void ReadPlayerInput(string? command)
+    {
+        if (!_waitingForInput) return;
+
+        _feedback = null;
+        _registry.Set(_requestedInputVariable!, command ?? string.Empty);
+        _waitingForInput = false;
+        _requestedInputVariable = null;
+
+        if (_pendingInstructions is null) return;
+
+        var result = _interpreter.Execute(_pendingInstructions);
+        _pendingInstructions = null;
+        if (!HandleInterpreterResult(result)) _viewMode = ViewMode.Exploration;
     }
 
     private void OpenMap()
@@ -176,12 +212,8 @@ public sealed class ExplorationGame
         var result = _runtime.ExecuteAt(
             _floor, _player.Position, _interpreter);
 
-        if (result.TeleportDestination is not null)
-        {
-            _pendingTeleportDestination = result.TeleportDestination;
-            _viewMode = ViewMode.Teleport;
-            return false;
-        }
+        if (HandleInterpreterResult(result)) return false;
+
 
         if (result.MovementForbidden) _player.MoveTo(previousPosition);
 
@@ -202,4 +234,26 @@ public sealed class ExplorationGame
         foreach (var message in messages) Console.WriteLine(message);
         if (messages.Count > 0) Console.WriteLine();
     }
+
+    private bool HandleInterpreterResult(InterpreterResult result)
+    {
+        if (result.TeleportDestination is not null)
+        {
+            _pendingTeleportDestination = result.TeleportDestination;
+            _viewMode = ViewMode.Teleport;
+            return true;
+        }
+
+        if (result.RequestedInputVariable is not null)
+        {
+            _waitingForInput = true;
+            _requestedInputVariable = result.RequestedInputVariable;
+            _pendingInstructions = result.RemainingInstructions;
+            _viewMode = ViewMode.Input;
+            return true;
+        }
+
+        return false;
+    }
+
 }

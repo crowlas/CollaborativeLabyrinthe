@@ -5,5 +5,6 @@ public enum ViewMode
     Exploration,
     Map,
     Flags,
-    Teleport
+    Teleport,
+    Input
 }

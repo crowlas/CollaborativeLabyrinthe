@@ -21,8 +21,9 @@ public sealed class ClabInterpreter
         var explorationEnded = false;
         string? teleportDestination = null;
 
-        foreach (var instruction in instructions)
+        for (var index = 0; index < instructions.Count; index++)
         {
+            var instruction = instructions[index];
             switch (instruction)
             {
                 case DisplayTextInstruction display:
@@ -46,12 +47,17 @@ public sealed class ClabInterpreter
                     _registry.Set(text.FlagName, text.Value);
                     break;
 
+                case AskPlayerInputInstruction ask:
+                    return new InterpreterResult(movementForbidden, explorationEnded,
+                        teleportDestination, ask.VariableName, instructions.Skip(index + 1).ToList());
+
                 case ForbidMoveInstruction:
                     movementForbidden = true;
                     break;
 
                 case TeleportInstruction teleport:
-                    return new InterpreterResult(movementForbidden, explorationEnded, teleport.Destination);
+                    return new InterpreterResult(movementForbidden, explorationEnded,
+                    teleport.Destination, null, null);
 
                 case IfInstruction ifInstruction:
                     var branch = _evaluator.Evaluate(ifInstruction.Condition)
@@ -70,6 +76,6 @@ public sealed class ClabInterpreter
             }
         }
 
-        return new InterpreterResult(movementForbidden, explorationEnded, teleportDestination);
+        return new InterpreterResult(movementForbidden, explorationEnded, teleportDestination, null, null);
     }
 }

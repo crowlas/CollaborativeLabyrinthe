@@ -1,0 +1,7 @@
+EVENT 1
+
+What is your name?
+
+ASK_PLAYER_INPUT name
+
+Hello $name.
