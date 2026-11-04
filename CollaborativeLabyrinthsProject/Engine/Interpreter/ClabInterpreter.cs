@@ -20,6 +20,8 @@ public sealed class ClabInterpreter
         var movementForbidden = false;
         var explorationEnded = false;
         string? teleportDestination = null;
+        string? requestedInputVariable = null;
+        IReadOnlyList<IInstruction>? remainingInstructions = null;
 
         for (var index = 0; index < instructions.Count; index++)
         {
@@ -66,7 +68,8 @@ public sealed class ClabInterpreter
 
                     var result = Execute(branch);
                     explorationEnded |= result.ExplorationEnded;
-
+                    requestedInputVariable ??= result.RequestedInputVariable;
+                    remainingInstructions ??= result.RemainingInstructions;
                     teleportDestination ??= result.TeleportDestination;
                     break;
 
@@ -75,7 +78,7 @@ public sealed class ClabInterpreter
                     break;
             }
         }
-
-        return new InterpreterResult(movementForbidden, explorationEnded, teleportDestination, null, null);
+        return new InterpreterResult(movementForbidden, explorationEnded,
+            teleportDestination, requestedInputVariable, remainingInstructions);
     }
 }

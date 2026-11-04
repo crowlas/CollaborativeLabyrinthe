@@ -41,4 +41,9 @@ public sealed class FlagRegistry
         return _flags.GetValueOrDefault(flagName, string.Empty);
     }
 
+    public bool Contains(string flagName)
+    {
+        return _flags.ContainsKey(flagName);
+    }
+
 }

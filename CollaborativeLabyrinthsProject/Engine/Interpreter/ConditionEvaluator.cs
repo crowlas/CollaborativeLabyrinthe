@@ -24,6 +24,9 @@ public sealed class ConditionEvaluator
             NotCondition not =>
                 !Evaluate(not.InnerCondition),
 
+            EmptyCondition empty =>
+                string.IsNullOrWhiteSpace(_registry.GetText(empty.VariableName)),
+
             AndCondition and =>
                 Evaluate(and.Left) && Evaluate(and.Right),
 

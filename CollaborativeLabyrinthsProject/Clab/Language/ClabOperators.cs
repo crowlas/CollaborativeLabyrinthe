@@ -15,4 +15,6 @@ public static class ClabOperators
     public const string Decrement = " -= ";
 
     public const string TeleportMessageSeparator = " : ";
+
+    public const string Equal = " == ";
 }

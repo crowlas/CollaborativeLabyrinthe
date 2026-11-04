@@ -18,5 +18,7 @@ public static class ClabKeywords
 
     public const string Not = "NOT ";
 
+    public const string Empty = "EMPTY ";
+
     public const string AskPlayerInput = "ASK_PLAYER_INPUT ";
 }

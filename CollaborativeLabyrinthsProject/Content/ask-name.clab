@@ -1,7 +1,15 @@
 EVENT 1
 
+IF EMPTY name
+
 What is your name?
 
 ASK_PLAYER_INPUT name
 
-Hello $name.
+Have a nice trip, $name.
+
+ELSE
+
+$name ? What are you doing here ?
+
+

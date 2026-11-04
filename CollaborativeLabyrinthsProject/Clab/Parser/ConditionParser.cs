@@ -25,6 +25,11 @@ internal static class ConditionParser
         var numericCondition = ParseNumericCondition(text);
         if (numericCondition is not null) return numericCondition;
 
+        if (text.StartsWith(ClabKeywords.Empty))
+        {
+            return new EmptyCondition(text.Replace(ClabKeywords.Empty, string.Empty));
+        }
+
         if (text.StartsWith(ClabKeywords.Not))
         {
             return new NotCondition(new FlagCondition(
