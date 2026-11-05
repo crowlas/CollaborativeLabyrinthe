@@ -1,0 +1,3 @@
+namespace CollaborativeLabyrinthsProject.Engine;
+
+public abstract record InterpreterOutcome;

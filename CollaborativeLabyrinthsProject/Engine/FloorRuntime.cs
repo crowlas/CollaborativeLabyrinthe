@@ -29,7 +29,7 @@ public sealed class FloorRuntime
             ]);
     }
 
-    public InterpreterResult ExecuteAt(Floor floor, Position position, ClabInterpreter interpreter)
+    public InterpreterOutcome ExecuteAt(Floor floor, Position position, ClabInterpreter interpreter)
     {
         if (position == floor.EntryPosition)
             return interpreter.Execute(_configuration.Entry.Instructions);
@@ -38,7 +38,7 @@ public sealed class FloorRuntime
             return interpreter.Execute(_configuration.Exit.Instructions);
 
         var eventLocation = floor.GetEventAt(position);
-        if (eventLocation is null) return InterpreterResult.None;
+        if (eventLocation is null) return CompletedOutcome.None;
 
         return interpreter.Execute(GetEvent(eventLocation.EventNumber).Instructions);
     }

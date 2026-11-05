@@ -15,13 +15,10 @@ public sealed class ClabInterpreter
         _evaluator = new ConditionEvaluator(registry);
     }
 
-    public InterpreterResult Execute(IReadOnlyList<IInstruction> instructions)
+    public InterpreterOutcome Execute(IReadOnlyList<IInstruction> instructions)
     {
         var movementForbidden = false;
         var explorationEnded = false;
-        string? teleportDestination = null;
-        string? requestedInputVariable = null;
-        IReadOnlyList<IInstruction>? remainingInstructions = null;
 
         for (var index = 0; index < instructions.Count; index++)
         {
@@ -50,27 +47,25 @@ public sealed class ClabInterpreter
                     break;
 
                 case AskPlayerInputInstruction ask:
-                    return new InterpreterResult(movementForbidden, explorationEnded,
-                        teleportDestination, ask.VariableName, instructions.Skip(index + 1).ToList());
+                    return new InputRequestOutcome(
+                        ask.VariableName, instructions.Skip(index + 1).ToList());
 
                 case ForbidMoveInstruction:
                     movementForbidden = true;
                     break;
 
                 case TeleportInstruction teleport:
-                    return new InterpreterResult(movementForbidden, explorationEnded,
-                    teleport.Destination, null, null);
+                    return new TeleportOutcome(teleport.Destination);
 
                 case IfInstruction ifInstruction:
                     var branch = _evaluator.Evaluate(ifInstruction.Condition)
-                        ? ifInstruction.TrueInstructions
-                        : ifInstruction.FalseInstructions;
+                        ? ifInstruction.TrueInstructions : ifInstruction.FalseInstructions;
 
-                    var result = Execute(branch);
-                    explorationEnded |= result.ExplorationEnded;
-                    requestedInputVariable ??= result.RequestedInputVariable;
-                    remainingInstructions ??= result.RemainingInstructions;
-                    teleportDestination ??= result.TeleportDestination;
+                    var outcome = Execute(branch);
+                    if (outcome is not CompletedOutcome completed) return outcome;
+
+                    movementForbidden |= completed.MovementForbidden;
+                    explorationEnded |= completed.ExplorationEnded;
                     break;
 
                 case EndExplorationInstruction:
@@ -78,7 +73,13 @@ public sealed class ClabInterpreter
                     break;
             }
         }
-        return new InterpreterResult(movementForbidden, explorationEnded,
-            teleportDestination, requestedInputVariable, remainingInstructions);
+        return new CompletedOutcome(movementForbidden, explorationEnded);
     }
+
+    private static bool StopsExecution(InterpreterResult result)
+    {
+        return result.RequestedInputVariable is not null
+            || result.TeleportDestination is not null;
+    }
+
 }
