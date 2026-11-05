@@ -15,15 +15,12 @@ public sealed class ExplorationGame
     private readonly BufferedTextOutput _output;
     private readonly ExplorationTextGenerator _feedbackGenerator = new();
     private readonly MovementService _movementService = new();
-
     private string? _pendingTeleportDestination;
-
     private IReadOnlyList<IInstruction>? _pendingInstructions;
     private string? _requestedInputVariable;
-
     private string? _movementFeedback;
-
     private ViewMode _viewMode = ViewMode.Exploration;
+    private readonly ExplorationRenderer _renderer = new();
 
     public ExplorationGame()
     {
@@ -78,71 +75,9 @@ public sealed class ExplorationGame
 
     private void Render()
     {
-        Console.Clear();
-        Console.WriteLine();
-        switch (_viewMode)
-        {
-            case ViewMode.Map: RenderMap(); break;
-            case ViewMode.Flags: RenderFlags(); break;
-            case ViewMode.Teleport: RenderTeleport(); break;
-            case ViewMode.Input: RenderInput(); break;
-            default: RenderExploration(); break;
-        }
-    }
-
-    private void RenderTeleport()
-    {
-        DisplayBufferedMessages();
-        Console.WriteLine();
-        PressToReturn();
-    }
-
-    private void RenderExploration()
-    {
-        DisplayBufferedMessages();
-        RenderMovementFeedback();
-        RenderPassages();
-        Console.WriteLine();
-        Console.Write("> ");
-    }
-
-    private void RenderPassages()
-    {
-        Console.WriteLine(GameTexts.Passages);
-        foreach (var direction in new DirectionService()
-            .GetAvailableDirections(_floor, _player.Position))
-        {
-            Console.WriteLine($"- {direction}");
-        }
-    }
-
-    private void RenderMap()
-    {
-        Console.WriteLine(new DebugMapRenderer()
-            .Render(_floor, _player.Position));
-        PressToReturn();
-    }
-
-    private void RenderFlags()
-    {
-        foreach (var flag in _registry.GetAll())
-            Console.WriteLine($"{flag.Key} = {flag.Value}");
-        PressToReturn();
-    }
-
-    private void RenderInput()
-    {
-        DisplayBufferedMessages();
-        Console.WriteLine();
-        Console.Write("> ");
-    }
-
-    private static void PressToReturn()
-    {
-        Console.WriteLine();
-        Console.WriteLine(GameTexts.PressEnterToReturn);
-        Console.WriteLine();
-        Console.Write("> ");
+        _renderer.Render(_viewMode, _floor, _player.Position,
+            _registry, _output, _movementFeedback);
+        _movementFeedback = null;
     }
 
     private void HandleTeleport()
@@ -152,16 +87,6 @@ public sealed class ExplorationGame
         _pendingTeleportDestination = null;
         _viewMode = ViewMode.Exploration;
         ExecuteCurrentPosition();
-    }
-
-    private void RenderMovementFeedback()
-    {
-        if (string.IsNullOrWhiteSpace(_movementFeedback)) return;
-
-        Console.WriteLine(_movementFeedback);
-        Console.WriteLine();
-
-        _movementFeedback = null;
     }
 
     private bool HandleUtilityCommand(string? command)
@@ -214,17 +139,10 @@ public sealed class ExplorationGame
         if (_player.Position == _floor.ExitPosition)
         {
             Console.Clear();
-            DisplayBufferedMessages();
+            ExplorationRenderer.DisplayBufferedMessages(_output);
             return true;
         }
         return false;
-    }
-
-    private void DisplayBufferedMessages()
-    {
-        var messages = _output.Consume();
-        foreach (var message in messages) Console.WriteLine(message);
-        if (messages.Count > 0) Console.WriteLine();
     }
 
     private void HandleInterpreterOutcome(InterpreterOutcome outcome)
