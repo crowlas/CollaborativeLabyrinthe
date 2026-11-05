@@ -1,4 +1,3 @@
-using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Clab.Parser;
 using CollaborativeLabyrinthsProject.Engine;
 using CollaborativeLabyrinthsProject.Generation;
@@ -7,43 +6,32 @@ namespace CollaborativeLabyrinthsProject.Game;
 
 public sealed class ExplorationGame
 {
+    private readonly ExplorationContext _context = new();
+
+    private readonly InteractionStateMachine _interaction;
+
     private readonly Floor _floor;
     private readonly FloorRuntime _runtime;
     private readonly Player _player;
-    private readonly FlagRegistry _registry;
+    private readonly FlagRegistry _registry = new();
     private readonly ClabInterpreter _interpreter;
-    private readonly BufferedTextOutput _output;
-    private readonly ExplorationTextGenerator _feedbackGenerator = new();
-    private readonly MovementService _movementService = new();
-    private string? _pendingTeleportDestination;
-    private IReadOnlyList<IInstruction>? _pendingInstructions;
-    private string? _requestedInputVariable;
-    private string? _movementFeedback;
-    private ViewMode _viewMode = ViewMode.Exploration;
+    private readonly BufferedTextOutput _output = new();
     private readonly ExplorationRenderer _renderer = new();
 
-    public ExplorationGame()
+    private readonly ExplorationTextGenerator _feedbackGenerator = new();
+    private readonly MovementService _movementService = new();
+
+    public ExplorationGame(String filename)
     {
-        var source = File.ReadAllText(Path.Combine("Content", "cristal-maze.clab"));
+        var source = File.ReadAllText(Path.Combine("Content", filename));
         var configuration = new ClabParser().Parse(source);
         _runtime = new FloorRuntime(configuration);
         _floor = new MazeGenerator().Generate(configuration.EventCount);
         _player = new Player(_floor.EntryPosition);
-        _registry = new FlagRegistry();
-        _output = new BufferedTextOutput();
         _interpreter = new ClabInterpreter(_registry, _output);
         _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
-    }
-
-    private void ResumePendingInstructions()
-    {
-        if (_pendingInstructions is null) return;
-
-        var instructions = _pendingInstructions;
-        _pendingInstructions = null;
-
-        var outcome = _interpreter.Execute(instructions);
-        if (outcome is not CompletedOutcome) _viewMode = ViewMode.Exploration;
+        _interaction = new InteractionStateMachine(_context, _player, _floor,
+            _runtime, _interpreter, _registry);
     }
 
     public void Run()
@@ -51,23 +39,23 @@ public sealed class ExplorationGame
         while (true)
         {
             Render();
+
             var command = Console.ReadLine();
-            switch (_viewMode)
+            switch (_context.ViewMode)
             {
                 case ViewMode.Input:
-                    ReadPlayerInput(command);
+                    _interaction.ReadPlayerInput(command);
                     continue;
 
                 case ViewMode.Teleport:
-                    HandleTeleport();
+                    _interaction.HandleTeleport();
                     continue;
 
                 case ViewMode.Map:
                 case ViewMode.Flags:
-                    _viewMode = ViewMode.Exploration;
+                    _context.ViewMode = ViewMode.Exploration;
                     continue;
             }
-
             if (HandleUtilityCommand(command)) continue;
             if (TryMove(command)) break;
         }
@@ -75,45 +63,19 @@ public sealed class ExplorationGame
 
     private void Render()
     {
-        _renderer.Render(_viewMode, _floor, _player.Position,
-            _registry, _output, _movementFeedback);
-        _movementFeedback = null;
-    }
-
-    private void HandleTeleport()
-    {
-        var destination = _floor.GetPointOfInterest(_pendingTeleportDestination!);
-        _player.MoveTo(destination);
-        _pendingTeleportDestination = null;
-        _viewMode = ViewMode.Exploration;
-        ExecuteCurrentPosition();
+        _renderer.Render(_context.ViewMode, _floor, _player.Position,
+            _registry, _output, _context.MovementFeedback);
+        _context.MovementFeedback = null;
     }
 
     private bool HandleUtilityCommand(string? command)
     {
         switch (command)
         {
-            case GameCommands.Map: _viewMode = ViewMode.Map; return true;
-            case GameCommands.Flags: _viewMode = ViewMode.Flags; return true;
+            case GameCommands.Map: _context.ViewMode = ViewMode.Map; return true;
+            case GameCommands.Flags: _context.ViewMode = ViewMode.Flags; return true;
             default: return false;
         }
-    }
-
-    private void ReadPlayerInput(string? command)
-    {
-        if (_viewMode != ViewMode.Input) return;
-
-        _registry.Set(_requestedInputVariable!, command ?? string.Empty);
-        _requestedInputVariable = null;
-        _viewMode = ViewMode.Exploration;
-        ResumePendingInstructions();
-    }
-
-    private InterpreterOutcome ExecuteCurrentPosition()
-    {
-        var outcome = _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
-        HandleInterpreterOutcome(outcome);
-        return outcome;
     }
 
     private bool TryMove(string? command)
@@ -121,7 +83,8 @@ public sealed class ExplorationGame
         var previousPosition = _player.Position;
         var travelledTiles = _movementService.Move(_player, _floor, command);
 
-        var outcome = ExecuteCurrentPosition();
+        var outcome = _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
+        _interaction.HandleOutcome(outcome);
 
         switch (outcome)
         {
@@ -134,7 +97,7 @@ public sealed class ExplorationGame
                 break;
         }
 
-        _movementFeedback = _feedbackGenerator.Generate(command, travelledTiles);
+        _context.MovementFeedback = _feedbackGenerator.Generate(command, travelledTiles);
 
         if (_player.Position == _floor.ExitPosition)
         {
@@ -143,29 +106,6 @@ public sealed class ExplorationGame
             return true;
         }
         return false;
-    }
-
-    private void HandleInterpreterOutcome(InterpreterOutcome outcome)
-    {
-        switch (outcome)
-        {
-            case TeleportOutcome teleport:
-                _pendingTeleportDestination = teleport.Destination;
-                _viewMode = ViewMode.Teleport;
-                return;
-
-            case InputRequestOutcome input:
-                _requestedInputVariable = input.VariableName;
-                _pendingInstructions = input.RemainingInstructions;
-                _viewMode = ViewMode.Input;
-                return;
-
-            case CompletedOutcome: return;
-
-            default:
-                throw new InvalidOperationException(
-                    $"Unsupported outcome type: {outcome.GetType().Name}");
-        }
     }
 
 }
