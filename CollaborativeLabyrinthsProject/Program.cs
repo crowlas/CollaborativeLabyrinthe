@@ -1,3 +1,3 @@
 ﻿using CollaborativeLabyrinthsProject.Game;
 
-new ExplorationGame("cristal-maze.clab").Run();
+new ExplorationGame("goto.clab").Run();

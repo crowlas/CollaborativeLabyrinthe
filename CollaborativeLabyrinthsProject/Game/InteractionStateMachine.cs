@@ -33,7 +33,8 @@ public sealed class InteractionStateMachine
 
             case InputRequestOutcome input:
                 _context.RequestedInputVariable = input.VariableName;
-                _context.PendingInstructions = input.RemainingInstructions;
+                _context.PendingInstructions = input.Instructions;
+                _context.PendingInstructionIndex = input.NextInstructionIndex;
                 _context.ViewMode = ViewMode.Input;
                 return;
 
@@ -68,11 +69,14 @@ public sealed class InteractionStateMachine
     private void ResumePendingInstructions()
     {
         if (_context.PendingInstructions is null) return;
-
+        Console.WriteLine($"RESUME index={_context.PendingInstructionIndex}");
         var instructions = _context.PendingInstructions;
+        var instructionIndex = _context.PendingInstructionIndex;
         _context.PendingInstructions = null;
-        var outcome = _interpreter.Execute(instructions);
+        _context.PendingInstructionIndex = 0;
+        var outcome = _interpreter.Execute(instructions, instructionIndex);
         HandleOutcome(outcome);
     }
+
 
 }

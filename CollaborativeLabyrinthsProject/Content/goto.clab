@@ -1,0 +1,23 @@
+ENTRY
+
+LABEL ASK
+
+Enter a value (or "next"):
+
+ASK_PLAYER_INPUT answer
+
+IF answer == next
+
+GOTO END
+
+END_IF
+
+You entered: $answer
+
+GOTO ASK
+
+"goto" ask has been avoided ?
+
+LABEL END
+
+Next step is starting...

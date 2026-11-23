@@ -21,22 +21,40 @@ internal static class InstructionParser
         var assignment = ParseAssignment(line);
         if (assignment is not null) return assignment;
 
+        var gotoInstruction = ParseGoto(line);
+        if (gotoInstruction is not null) return gotoInstruction;
+
+        var label = ParseLabel(line);
+        if (label is not null) return label;
+
         return new DisplayTextInstruction(line);
+    }
+
+    private static LabelInstruction? ParseLabel(string line)
+    {
+        if (!line.StartsWith(ClabKeywords.Label)) return null;
+        var label = line.Replace(ClabKeywords.Label, string.Empty);
+        return new LabelInstruction(label);
     }
 
     private static TeleportInstruction? ParseTeleport(string line)
     {
         if (!line.StartsWith(ClabKeywords.Teleport)) return null;
-
         var destination = line.Replace(ClabKeywords.Teleport, string.Empty);
         return new TeleportInstruction(destination);
+    }
+
+    private static GotoInstruction? ParseGoto(string line)
+    {
+        if (!line.StartsWith(ClabKeywords.Goto)) return null;
+        var target = line.Replace(ClabKeywords.Goto, string.Empty);
+        return new GotoInstruction(target);
     }
 
     private static NumericDeltaInstruction? ParseNumericDelta(string line)
     {
         if (TrySplit(line, ClabOperators.Increment, out var flag, out var value))
             return new NumericDeltaInstruction(flag, int.Parse(value));
-
 
         if (TrySplit(line, ClabOperators.Decrement, out flag, out value))
             return new NumericDeltaInstruction(flag, -int.Parse(value));

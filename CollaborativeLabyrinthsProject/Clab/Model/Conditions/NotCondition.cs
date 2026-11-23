@@ -1,5 +1,6 @@
 namespace CollaborativeLabyrinthsProject.Clab.Model.Conditions;
 
-public sealed record NotCondition(
-    ICondition InnerCondition)
-    : ICondition;
+/// <summary>
+/// Logical negation of another condition.
+/// </summary>
+public sealed record NotCondition(ICondition InnerCondition) : ICondition;

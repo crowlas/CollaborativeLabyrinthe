@@ -15,21 +15,29 @@ public sealed class ClabInterpreter
         _evaluator = new ConditionEvaluator(registry);
     }
 
-    public InterpreterOutcome Execute(IReadOnlyList<IInstruction> instructions)
+    public InterpreterOutcome Execute(IReadOnlyList<IInstruction> instructions, int startIndex = 0)
     {
         var movementForbidden = false;
         var explorationEnded = false;
 
-        for (var index = 0; index < instructions.Count; index++)
+        for (var index = startIndex; index < instructions.Count; index++)
         {
+            Console.WriteLine($"EXECUTE startIndex={startIndex}");
             var instruction = instructions[index];
             switch (instruction)
             {
+                //// NEUTRAL INSTRUCTION
                 case DisplayTextInstruction display:
+                    Console.WriteLine($"DISPLAY -> {display.Text}");
                     _output.WriteLine(new TextInterpolator().Interpolate(
                         display.Text, _registry));
                     break;
 
+                case LabelInstruction label:
+                    Console.WriteLine($"LABEL {label.Name}");
+                    break;
+
+                //// ASSIGNEMENT INSTRUCTION
                 case FlagAssignmentInstruction assign:
                     _registry.Set(assign.FlagName, assign.Value);
                     break;
@@ -47,39 +55,50 @@ public sealed class ClabInterpreter
                     break;
 
                 case AskPlayerInputInstruction ask:
-                    return new InputRequestOutcome(
-                        ask.VariableName, instructions.Skip(index + 1).ToList());
+                    Console.WriteLine($"STORE RESUME INDEX={index + 1}");
+                    return new InputRequestOutcome(ask.VariableName, instructions, index + 1);
 
+                //// EXPLORATION INSTRUCTION
                 case ForbidMoveInstruction:
                     movementForbidden = true;
+                    break;
+
+                case EndExplorationInstruction:
+                    explorationEnded = true;
                     break;
 
                 case TeleportInstruction teleport:
                     return new TeleportOutcome(teleport.Destination);
 
-                case IfInstruction ifInstruction:
-                    var branch = _evaluator.Evaluate(ifInstruction.Condition)
-                        ? ifInstruction.TrueInstructions : ifInstruction.FalseInstructions;
+                //// BLOC CONTROL INSTRUCTION
+                case GotoInstruction gotoInstruction:
+                    var targetIndex = FindLabelIndex(instructions, gotoInstruction.Target);
+                    Console.WriteLine($"GOTO {gotoInstruction.Target} -> {targetIndex}");
+                    index = targetIndex;
+                    continue;
 
-                    var outcome = Execute(branch);
-                    if (outcome is not CompletedOutcome completed) return outcome;
-
-                    movementForbidden |= completed.MovementForbidden;
-                    explorationEnded |= completed.ExplorationEnded;
-                    break;
-
-                case EndExplorationInstruction:
-                    explorationEnded = true;
+                case ConditionalGotoInstruction conditionalGoto:
+                    if (_evaluator.Evaluate(conditionalGoto.Condition))
+                    {
+                        index = FindLabelIndex(instructions, conditionalGoto.TargetLabel);
+                        continue;
+                    }
                     break;
             }
         }
         return new CompletedOutcome(movementForbidden, explorationEnded);
     }
 
-    private static bool StopsExecution(InterpreterResult result)
+    private static int FindLabelIndex(IReadOnlyList<IInstruction> instructions, string label)
     {
-        return result.RequestedInputVariable is not null
-            || result.TeleportDestination is not null;
+        Console.WriteLine($"Searching '{label}' in {instructions.Count} instructions");
+        for (var i = 0; i < instructions.Count; i++)
+            if (instructions[i] is LabelInstruction lbl && lbl.Name == label)
+            {
+
+                return i;
+            }
+        throw new InvalidOperationException($"Label '{label}' was not found.");
     }
 
 }

@@ -7,7 +7,8 @@ public sealed class ExplorationRenderer
     public void Render(ViewMode viewMode, Floor floor, Position playerPosition,
         FlagRegistry registry, BufferedTextOutput output, string? movementFeedback)
     {
-        Console.Clear();
+        Console.WriteLine("##########################");
+        //Console.Clear();
         Console.WriteLine();
 
         switch (viewMode)

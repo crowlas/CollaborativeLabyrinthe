@@ -1,6 +1,7 @@
 using CollaborativeLabyrinthsProject.Clab.Language;
 using CollaborativeLabyrinthsProject.Clab.Model;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
+using CollaborativeLabyrinthsProject.Clab.Compiler;
 
 
 namespace CollaborativeLabyrinthsProject.Clab.Parser;
@@ -76,7 +77,7 @@ public sealed class ClabParser
             instructions.Add(ParseInstruction(context));
         }
 
-        return instructions;
+        return new ControlFlowCompiler().Compile(instructions).ToList();
     }
 
     private static EventDefinition ParseEvent(ParserContext context)
@@ -118,7 +119,6 @@ public sealed class ClabParser
     private static List<IInstruction> ParseIfBranch(ParserContext context)
     {
         var instructions = new List<IInstruction>();
-
         while (!context.EndOfFile)
         {
             if (context.IsCurrentLineEmpty())
@@ -126,21 +126,36 @@ public sealed class ClabParser
                 context.Next();
                 continue;
             }
-
-            if (context.CurrentLine == ClabKeywords.Else) break;
-            if (IsBlockBoundary(context.CurrentLine)) break;
+            if (IsIfBoundary(context)) break;
             instructions.Add(ParseInstruction(context));
         }
-
         return instructions;
     }
 
     private static List<IInstruction> ParseElseBranchIfPresent(ParserContext context)
     {
-        if (context.EndOfFile || context.CurrentLine != ClabKeywords.Else) return [];
+        // Is there an ELSE bloc ?
+        if (context.EndOfFile) return [];
 
+        if (context.CurrentLine == ClabKeywords.EndIf)
+        {
+            context.Next(); return [];
+        }
+
+        if (context.CurrentLine != ClabKeywords.Else) return [];
+
+        // ELSE bloc
         context.Next();
-        return ParseIfBranch(context);
+        var instructions = ParseIfBranch(context);
+        if (context.CurrentLine == ClabKeywords.EndIf) context.Next();
+        return instructions;
+    }
+
+    private static bool IsIfBoundary(ParserContext context)
+    {
+        return context.CurrentLine == ClabKeywords.Else
+            || context.CurrentLine == ClabKeywords.EndIf
+            || IsBlockBoundary(context.CurrentLine);
     }
 
     private static bool IsBlockBoundary(string current)

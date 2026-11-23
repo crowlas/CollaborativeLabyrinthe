@@ -29,9 +29,9 @@ public sealed class ExplorationGame
         _floor = new MazeGenerator().Generate(configuration.EventCount);
         _player = new Player(_floor.EntryPosition);
         _interpreter = new ClabInterpreter(_registry, _output);
-        _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
-        _interaction = new InteractionStateMachine(_context, _player, _floor,
-            _runtime, _interpreter, _registry);
+        _interaction = new InteractionStateMachine(_context, _player, _floor, _runtime, _interpreter, _registry);
+        var outcome = _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
+        _interaction.HandleOutcome(outcome);
     }
 
     public void Run()
