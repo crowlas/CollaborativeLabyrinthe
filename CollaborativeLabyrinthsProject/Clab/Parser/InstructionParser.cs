@@ -9,6 +9,8 @@ internal static class InstructionParser
     {
         if (line == ClabKeywords.ForbidMove) return new ForbidMoveInstruction();
 
+        if (line.StartsWith("//") || line.StartsWith("#")) return new CommentInstruction(line);
+
         var askPlayerInput = ParseAskPlayerInput(line);
         if (askPlayerInput is not null) return askPlayerInput;
 

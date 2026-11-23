@@ -1,5 +1,7 @@
 EVENT 1
 
+You find two gold coins.
+
 coins += 2
 
 You look at the $coins coins in your pouch.

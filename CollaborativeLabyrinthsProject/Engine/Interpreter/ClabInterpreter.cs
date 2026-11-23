@@ -38,6 +38,8 @@ public sealed class ClabInterpreter
                     DebugLogger.Log($"LABEL {label.Name}");
                     break;
 
+                case CommentInstruction: break;
+
                 //// ASSIGNEMENT INSTRUCTION
                 case FlagAssignmentInstruction assign:
                     _registry.Set(assign.FlagName, assign.Value);
