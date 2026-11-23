@@ -73,15 +73,9 @@ public sealed class ClabInterpreter
 
                 //// BLOC CONTROL INSTRUCTION
                 case GotoInstruction gotoInstruction:
-                    var targetIndex = FindLabelIndex(instructions, gotoInstruction.Target);
-                    DebugLogger.Log($"GOTO {gotoInstruction.Target} -> {targetIndex}");
-                    index = targetIndex;
-                    continue;
-
-                case ConditionalGotoInstruction conditionalGoto:
-                    if (_evaluator.Evaluate(conditionalGoto.Condition))
+                    if (gotoInstruction.ShouldJump(_evaluator))
                     {
-                        index = FindLabelIndex(instructions, conditionalGoto.TargetLabel);
+                        index = FindLabelIndex(instructions, gotoInstruction.TargetLabel);
                         continue;
                     }
                     break;

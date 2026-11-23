@@ -1,3 +1,11 @@
+using CollaborativeLabyrinthsProject.Engine;
+
 namespace CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 
-public sealed record GotoInstruction(string Target) : IInstruction;
+public record GotoInstruction(string TargetLabel) : IInstruction
+{
+    public virtual bool ShouldJump(ConditionEvaluator evaluator)
+    {
+        return true;
+    }
+}
