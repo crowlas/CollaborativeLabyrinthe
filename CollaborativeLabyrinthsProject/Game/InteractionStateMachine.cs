@@ -1,3 +1,4 @@
+using CollaborativeLabyrinthsProject.Debugging;
 using CollaborativeLabyrinthsProject.Engine;
 
 namespace CollaborativeLabyrinthsProject.Game;
@@ -69,7 +70,7 @@ public sealed class InteractionStateMachine
     private void ResumePendingInstructions()
     {
         if (_context.PendingInstructions is null) return;
-        Console.WriteLine($"RESUME index={_context.PendingInstructionIndex}");
+        DebugLogger.Log($"RESUME index={_context.PendingInstructionIndex}");
         var instructions = _context.PendingInstructions;
         var instructionIndex = _context.PendingInstructionIndex;
         _context.PendingInstructions = null;

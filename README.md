@@ -1,7 +1,10 @@
 # Collaborative Labyrinths
+
 Collaborative Labyrinths is a game engine for creating procedural text-based adventures.
 
 Instead of building every room by hand, creators define reusable events using a simple scripting language. The engine generates labyrinths automatically and populates them with those events.
+
+Launch command : dotnet run -c Release
 
 ## Vision
 
