@@ -1,3 +1,4 @@
+using CollaborativeLabyrinthsProject.Debugging;
 using CollaborativeLabyrinthsProject.Engine;
 
 namespace CollaborativeLabyrinthsProject.Game;
@@ -7,8 +8,8 @@ public sealed class ExplorationRenderer
     public void Render(ViewMode viewMode, Floor floor, Position playerPosition,
         FlagRegistry registry, BufferedTextOutput output, string? movementFeedback)
     {
-        Console.WriteLine("##########################");
-        //Console.Clear();
+        DebugLogger.Log("##########################");
+        if (!DebugLogger.IsEnabled) Console.Clear();
         Console.WriteLine();
 
         switch (viewMode)
@@ -76,6 +77,7 @@ public sealed class ExplorationRenderer
 
     private void RenderMap(Floor floor, Position playerPosition)
     {
+        if (!DebugLogger.IsEnabled) return;
         Console.WriteLine(new DebugMapRenderer().Render(floor, playerPosition));
         PressToReturn();
     }
