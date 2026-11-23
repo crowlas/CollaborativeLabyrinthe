@@ -1,4 +1,5 @@
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
+using CollaborativeLabyrinthsProject.Debugging;
 
 namespace CollaborativeLabyrinthsProject.Engine;
 
@@ -22,19 +23,19 @@ public sealed class ClabInterpreter
 
         for (var index = startIndex; index < instructions.Count; index++)
         {
-            Console.WriteLine($"EXECUTE startIndex={startIndex}");
+            DebugLogger.Log($"EXECUTE startIndex={startIndex}");
             var instruction = instructions[index];
             switch (instruction)
             {
                 //// NEUTRAL INSTRUCTION
                 case DisplayTextInstruction display:
-                    Console.WriteLine($"DISPLAY -> {display.Text}");
+                    DebugLogger.Log($"DISPLAY -> {display.Text}");
                     _output.WriteLine(new TextInterpolator().Interpolate(
                         display.Text, _registry));
                     break;
 
                 case LabelInstruction label:
-                    Console.WriteLine($"LABEL {label.Name}");
+                    DebugLogger.Log($"LABEL {label.Name}");
                     break;
 
                 //// ASSIGNEMENT INSTRUCTION
@@ -55,7 +56,7 @@ public sealed class ClabInterpreter
                     break;
 
                 case AskPlayerInputInstruction ask:
-                    Console.WriteLine($"STORE RESUME INDEX={index + 1}");
+                    DebugLogger.Log($"STORE RESUME INDEX={index + 1}");
                     return new InputRequestOutcome(ask.VariableName, instructions, index + 1);
 
                 //// EXPLORATION INSTRUCTION
@@ -73,7 +74,7 @@ public sealed class ClabInterpreter
                 //// BLOC CONTROL INSTRUCTION
                 case GotoInstruction gotoInstruction:
                     var targetIndex = FindLabelIndex(instructions, gotoInstruction.Target);
-                    Console.WriteLine($"GOTO {gotoInstruction.Target} -> {targetIndex}");
+                    DebugLogger.Log($"GOTO {gotoInstruction.Target} -> {targetIndex}");
                     index = targetIndex;
                     continue;
 
@@ -91,7 +92,7 @@ public sealed class ClabInterpreter
 
     private static int FindLabelIndex(IReadOnlyList<IInstruction> instructions, string label)
     {
-        Console.WriteLine($"Searching '{label}' in {instructions.Count} instructions");
+        DebugLogger.Log($"Searching '{label}' in {instructions.Count} instructions");
         for (var i = 0; i < instructions.Count; i++)
             if (instructions[i] is LabelInstruction lbl && lbl.Name == label)
             {
