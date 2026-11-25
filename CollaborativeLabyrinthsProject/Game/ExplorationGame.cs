@@ -24,7 +24,7 @@ public sealed class ExplorationGame
     public ExplorationGame(String filename)
     {
         var source = File.ReadAllText(Path.Combine("Content", filename));
-        var configuration = new ClabParser().Parse(source);
+        var configuration = ClabParser.Parse(source);
         _runtime = new FloorRuntime(configuration);
         _floor = new MazeGenerator().Generate(configuration.EventCount);
         _player = new Player(_floor.EntryPosition);

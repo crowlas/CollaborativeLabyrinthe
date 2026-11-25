@@ -8,15 +8,26 @@ namespace CollaborativeLabyrinthsProject.Clab.Parser;
 
 public sealed class ClabParser
 {
-    public FloorConfiguration Parse(string source)
+
+    public static FloorConfiguration Parse(string source)
     {
-        List<IInstruction> globalInstructions = [];
+        var raw = ParseRaw(source);
+        var imports = BuildImports(raw.Globals);
+        return new FloorConfiguration(
+            CompileBlock(raw.Globals, imports),
+            CompileBlock(raw.Entry, imports),
+            raw.Events.Select(e => (EventDefinition)CompileBlock(e, imports)).ToList(),
+            CompileBlock(raw.Exit, imports));
+    }
 
-        var context = new ParserContext(source.Split(
-            Environment.NewLine, StringSplitOptions.None));
+    private static RawFloorDefinition ParseRaw(string source)
+    {
+        var globals = new List<IInstruction>();
+        var context = new ParserContext(
+            source.Split(Environment.NewLine, StringSplitOptions.None));
 
-        List<IInstruction>? entryInstructions = null;
-        List<IInstruction>? exitInstructions = null;
+        BlockDefinition? entry = null;
+        BlockDefinition? exit = null;
         var events = new List<EventDefinition>();
 
         while (!context.EndOfFile)
@@ -32,7 +43,7 @@ public sealed class ClabParser
             if (ClabSyntax.IsEntry(line))
             {
                 context.Next();
-                entryInstructions = InstructionBlockParser.Parse(context).ToList();
+                entry = new BlockDefinition(InstructionBlockParser.Parse(context));
                 continue;
             }
 
@@ -45,25 +56,28 @@ public sealed class ClabParser
             if (ClabSyntax.IsExit(line))
             {
                 context.Next();
-                exitInstructions = InstructionBlockParser.Parse(context).ToList();
+                exit = new BlockDefinition(InstructionBlockParser.Parse(context));
                 continue;
             }
 
-            globalInstructions.Add(InstructionParser.Parse(line));
+            globals.Add(InstructionParser.Parse(line));
             context.Next();
         }
 
-        exitInstructions ??= [new DisplayTextInstruction(ClabDefaults.ExitText)];
-        entryInstructions ??= [new DisplayTextInstruction(ClabDefaults.EntryText)];
+        entry ??= new BlockDefinition(
+            [new DisplayTextInstruction(ClabDefaults.EntryText)]);
 
-        var imports = BuildImports(globalInstructions);
+        exit ??= new BlockDefinition(
+            [new DisplayTextInstruction(ClabDefaults.ExitText)]);
 
-        var entry = CompileBlock(new BlockDefinition(entryInstructions), imports);
-        var exit = CompileBlock(new BlockDefinition(exitInstructions), imports);
-        events = events.Select(e => (EventDefinition)CompileBlock(e, imports)).ToList();
+        return new RawFloorDefinition(new BlockDefinition(globals), entry, events, exit);
+    }
 
-        var globals = CompileBlock(new BlockDefinition(globalInstructions), imports);
-        return new FloorConfiguration(globals, entry, events, exit);
+    private static Dictionary<string, IReadOnlyList<IInstruction>> BuildImports(BlockDefinition globals)
+    {
+        return globals.Instructions.OfType<ImportInstruction>()
+            .ToDictionary(import => Path.GetFileNameWithoutExtension(
+                import.FileName), LoadImportedInstructions);
     }
 
     private static EventDefinition ParseEvent(ParserContext context)
@@ -72,14 +86,6 @@ public sealed class ClabParser
         context.Next();
         var instructions = InstructionBlockParser.Parse(context).ToList();
         return new EventDefinition(eventNumber, instructions);
-    }
-
-    private static Dictionary<string, IReadOnlyList<IInstruction>> BuildImports(
-        IReadOnlyList<IInstruction> globalInstructions)
-    {
-        return globalInstructions.OfType<ImportInstruction>().ToDictionary(
-            import => Path.GetFileNameWithoutExtension(
-                import.FileName), LoadImportedInstructions);
     }
 
     private static IReadOnlyList<IInstruction> LoadImportedInstructions(ImportInstruction import)
