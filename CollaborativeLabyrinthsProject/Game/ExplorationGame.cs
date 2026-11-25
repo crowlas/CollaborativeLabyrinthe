@@ -30,7 +30,9 @@ public sealed class ExplorationGame
         _player = new Player(_floor.EntryPosition);
         _interpreter = new ClabInterpreter(_registry, _output);
         _interaction = new InteractionStateMachine(_context, _player, _floor, _runtime, _interpreter, _registry);
-        var outcome = _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
+        var outcome = _interpreter.Execute(configuration.Globals.Instructions);
+        _interaction.HandleOutcome(outcome);
+        outcome = _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
         _interaction.HandleOutcome(outcome);
     }
 

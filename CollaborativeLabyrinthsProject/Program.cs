@@ -1,3 +1,3 @@
 ﻿using CollaborativeLabyrinthsProject.Game;
 
-new ExplorationGame("goto.clab").Run();
+new ExplorationGame("ComplexTest/ImportTest.clab").Run();

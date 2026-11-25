@@ -10,6 +10,8 @@ public sealed class ClabParser
 {
     public FloorConfiguration Parse(string source)
     {
+        List<IInstruction> globalInstructions = [];
+
         var context = new ParserContext(source.Split(
             Environment.NewLine, StringSplitOptions.None));
 
@@ -30,7 +32,7 @@ public sealed class ClabParser
             if (ClabSyntax.IsEntry(line))
             {
                 context.Next();
-                entryInstructions = ParseBlock(context);
+                entryInstructions = InstructionBlockParser.Parse(context).ToList();
                 continue;
             }
 
@@ -43,123 +45,61 @@ public sealed class ClabParser
             if (ClabSyntax.IsExit(line))
             {
                 context.Next();
-                exitInstructions = ParseBlock(context);
+                exitInstructions = InstructionBlockParser.Parse(context).ToList();
                 continue;
             }
 
+            globalInstructions.Add(InstructionParser.Parse(line));
             context.Next();
         }
 
-        exitInstructions ??=
-        [new DisplayTextInstruction(ClabDefaults.ExitText)];
+        exitInstructions ??= [new DisplayTextInstruction(ClabDefaults.ExitText)];
+        entryInstructions ??= [new DisplayTextInstruction(ClabDefaults.EntryText)];
 
-        entryInstructions ??=
-        [new DisplayTextInstruction(ClabDefaults.EntryText)];
+        var imports = BuildImports(globalInstructions);
 
-        return new FloorConfiguration(
-            new BlockDefinition(entryInstructions),
-            events,
-            new BlockDefinition(exitInstructions));
-    }
+        var entry = CompileBlock(new BlockDefinition(entryInstructions), imports);
+        var exit = CompileBlock(new BlockDefinition(exitInstructions), imports);
+        events = events.Select(e => (EventDefinition)CompileBlock(e, imports)).ToList();
 
-    private static List<IInstruction> ParseBlock(ParserContext context)
-    {
-        var instructions = new List<IInstruction>();
-        while (!context.EndOfFile)
-        {
-            if (string.IsNullOrWhiteSpace(context.CurrentLine))
-            {
-                context.Next();
-                continue;
-            }
-
-            if (IsBlockBoundary(context.CurrentLine)) break;
-            instructions.Add(ParseInstruction(context));
-        }
-
-        return new ControlFlowCompiler().Compile(instructions).ToList();
+        var globals = CompileBlock(new BlockDefinition(globalInstructions), imports);
+        return new FloorConfiguration(globals, entry, events, exit);
     }
 
     private static EventDefinition ParseEvent(ParserContext context)
     {
-        var eventNumber = int.Parse(context.CurrentLine
-            .Replace(ClabKeywords.Event, ""));
-
+        var eventNumber = int.Parse(context.CurrentLine.Replace(ClabKeywords.Event, string.Empty));
         context.Next();
-
-        var instructions = ParseBlock(context);
+        var instructions = InstructionBlockParser.Parse(context).ToList();
         return new EventDefinition(eventNumber, instructions);
     }
 
-    private static IInstruction ParseInstruction(ParserContext context)
+    private static Dictionary<string, IReadOnlyList<IInstruction>> BuildImports(
+        IReadOnlyList<IInstruction> globalInstructions)
     {
-        var line = context.CurrentLine;
-        if (ClabSyntax.IsIf(line)) return ParseIfInstruction(context);
-
-        context.Next();
-
-        return InstructionParser.Parse(line);
+        return globalInstructions.OfType<ImportInstruction>().ToDictionary(
+            import => Path.GetFileNameWithoutExtension(
+                import.FileName), LoadImportedInstructions);
     }
 
-    private static IfInstruction ParseIfInstruction(ParserContext context)
+    private static IReadOnlyList<IInstruction> LoadImportedInstructions(ImportInstruction import)
     {
-        var line = context.CurrentLine;
-
-        var conditionText = line.Replace(ClabKeywords.If, "");
-        var condition = ConditionParser.Parse(conditionText);
-
-        context.Next();
-
-        var trueInstructions = ParseIfBranch(context);
-        var falseInstructions = ParseElseBranchIfPresent(context);
-
-        return new IfInstruction(condition, trueInstructions, falseInstructions);
+        var source = File.ReadAllText(Path.Combine("Content", import.FileName));
+        return new ClabInstructionFileParser().Parse(source);
     }
 
-    private static List<IInstruction> ParseIfBranch(ParserContext context)
+    private static BlockDefinition CompileBlock(BlockDefinition block,
+        IReadOnlyDictionary<string, IReadOnlyList<IInstruction>> imports)
     {
-        var instructions = new List<IInstruction>();
-        while (!context.EndOfFile)
+        var instructions = new ControlFlowCompiler().Compile(
+            new ImportResolver(imports).Resolve(block.Instructions)).ToList();
+
+        return block switch
         {
-            if (context.IsCurrentLineEmpty())
-            {
-                context.Next();
-                continue;
-            }
-            if (IsIfBoundary(context)) break;
-            instructions.Add(ParseInstruction(context));
-        }
-        return instructions;
+            EventDefinition e => new EventDefinition(e.Number, instructions),
+
+            _ => new BlockDefinition(instructions)
+        };
     }
 
-    private static List<IInstruction> ParseElseBranchIfPresent(ParserContext context)
-    {
-        // Is there an ELSE bloc ?
-        if (context.EndOfFile) return [];
-
-        if (context.CurrentLine == ClabKeywords.EndIf)
-        {
-            context.Next(); return [];
-        }
-
-        if (context.CurrentLine != ClabKeywords.Else) return [];
-
-        // ELSE bloc
-        context.Next();
-        var instructions = ParseIfBranch(context);
-        if (context.CurrentLine == ClabKeywords.EndIf) context.Next();
-        return instructions;
-    }
-
-    private static bool IsIfBoundary(ParserContext context)
-    {
-        return context.CurrentLine == ClabKeywords.Else
-            || context.CurrentLine == ClabKeywords.EndIf
-            || IsBlockBoundary(context.CurrentLine);
-    }
-
-    private static bool IsBlockBoundary(string current)
-    {
-        return ClabSyntax.IsEntry(current) || ClabSyntax.IsExit(current) || ClabSyntax.IsEvent(current);
-    }
 }

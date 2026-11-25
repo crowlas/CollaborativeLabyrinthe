@@ -21,4 +21,7 @@ public static class ClabKeywords
     public const string Label = "LABEL ";
     public const string Goto = "GOTO ";
 
+    public const string Import = "IMPORT ";
+    public const string Call = "CALL ";
+
 }

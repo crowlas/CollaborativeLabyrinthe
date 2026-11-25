@@ -8,7 +8,19 @@ internal sealed class ParserContext
 
     public bool EndOfFile => Index >= Lines.Length;
 
-    public string CurrentLine => Lines[Index].Trim();
+    public string CurrentLine
+    {
+        get
+        {
+            if (EndOfFile)
+            {
+                throw new InvalidOperationException(
+                    "Cannot access CurrentLine after reaching end of file.");
+            }
+
+            return Lines[Index].Trim();
+        }
+    }
 
     public ParserContext(string[] lines) { Lines = lines; }
 

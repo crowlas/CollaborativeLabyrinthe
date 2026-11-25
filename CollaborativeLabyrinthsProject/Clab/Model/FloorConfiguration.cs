@@ -3,6 +3,7 @@ using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 namespace CollaborativeLabyrinthsProject.Clab.Model;
 
 public sealed record FloorConfiguration(
+    BlockDefinition Globals,
     BlockDefinition Entry,
     IReadOnlyList<EventDefinition> Events,
     BlockDefinition Exit)

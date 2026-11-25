@@ -11,6 +11,12 @@ internal static class InstructionParser
 
         if (line.StartsWith("//") || line.StartsWith("#")) return new CommentInstruction(line);
 
+        var importInstruction = ParseImport(line);
+        if (importInstruction is not null) return importInstruction;
+
+        var callInstruction = ParseCall(line);
+        if (callInstruction is not null) return callInstruction;
+
         var askPlayerInput = ParseAskPlayerInput(line);
         if (askPlayerInput is not null) return askPlayerInput;
 
@@ -30,6 +36,20 @@ internal static class InstructionParser
         if (label is not null) return label;
 
         return new DisplayTextInstruction(line);
+    }
+
+    private static ImportInstruction? ParseImport(string line)
+    {
+        if (!line.StartsWith(ClabKeywords.Import)) return null;
+        var fileName = line.Replace(ClabKeywords.Import, string.Empty);
+        return new ImportInstruction(fileName);
+    }
+
+    private static CallInstruction? ParseCall(string line)
+    {
+        if (!line.StartsWith(ClabKeywords.Call)) return null;
+        var methodName = line.Replace(ClabKeywords.Call, string.Empty);
+        return new CallInstruction(methodName);
     }
 
     private static LabelInstruction? ParseLabel(string line)
