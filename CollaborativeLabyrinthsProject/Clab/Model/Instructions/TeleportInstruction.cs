@@ -1,4 +1,4 @@
-using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
+namespace CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 
 public sealed class TeleportInstruction : IInstruction
 {
