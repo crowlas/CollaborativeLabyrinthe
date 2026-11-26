@@ -13,11 +13,10 @@ public sealed class ClabParser
     {
         var raw = ParseRaw(source);
         var imports = BuildImports(raw.Globals);
-        return new FloorConfiguration(
-            CompileBlock(raw.Globals, imports),
-            CompileBlock(raw.Entry, imports),
-            raw.Events.Select(e => (EventDefinition)CompileBlock(e, imports)).ToList(),
-            CompileBlock(raw.Exit, imports));
+        var globals = CompileBlock(raw.Globals, imports);
+        var events = raw.Events.Select(e => (EventDefinition)
+            CompileBlock(e, imports)).ToList();
+        return new FloorConfiguration(globals, events);
     }
 
     private static RawFloorDefinition ParseRaw(string source)
@@ -26,8 +25,6 @@ public sealed class ClabParser
         var context = new ParserContext(
             source.Split(Environment.NewLine, StringSplitOptions.None));
 
-        BlockDefinition? entry = null;
-        BlockDefinition? exit = null;
         var events = new List<EventDefinition>();
 
         while (!context.EndOfFile)
@@ -40,37 +37,57 @@ public sealed class ClabParser
                 continue;
             }
 
-            if (ClabSyntax.IsEntry(line))
+            if (TryGetEventNumber(line, out var eventNumber))
             {
                 context.Next();
-                entry = new BlockDefinition(InstructionBlockParser.Parse(context));
+                var instructions = InstructionBlockParser.Parse(context);
+                var eventDefinition = new EventDefinition(eventNumber, instructions);
+                events.Add(new EventDefinition(eventNumber, instructions));
                 continue;
             }
-
-            if (ClabSyntax.IsEvent(line))
-            {
-                events.Add(ParseEvent(context));
-                continue;
-            }
-
-            if (ClabSyntax.IsExit(line))
-            {
-                context.Next();
-                exit = new BlockDefinition(InstructionBlockParser.Parse(context));
-                continue;
-            }
-
             globals.Add(InstructionParser.Parse(line));
             context.Next();
         }
 
-        entry ??= new BlockDefinition(
-            [new DisplayTextInstruction(ClabDefaults.EntryText)]);
+        if (!events.Any(e => e.Number == EventNumbers.Entry))
+        {
+            events.Add(new EventDefinition(EventNumbers.Entry,
+                [new DisplayTextInstruction(ClabDefaults.EntryText)]));
+        }
+        if (!events.Any(e => e.Number == EventNumbers.Exit))
+        {
+            events.Add(new EventDefinition(EventNumbers.Exit,
+                [new DisplayTextInstruction(ClabDefaults.ExitText)]));
+        }
+        return new RawFloorDefinition(new BlockDefinition(globals), events);
+    }
 
-        exit ??= new BlockDefinition(
-            [new DisplayTextInstruction(ClabDefaults.ExitText)]);
+    private static bool TryGetEventNumber(string line, out int eventNumber)
+    {
+        if (ClabSyntax.IsEntry(line))
+        {
+            eventNumber = EventNumbers.Entry;
+            return true;
+        }
 
-        return new RawFloorDefinition(new BlockDefinition(globals), entry, events, exit);
+        if (ClabSyntax.IsExit(line))
+        {
+            eventNumber = EventNumbers.Exit;
+            return true;
+        }
+
+        if (ClabSyntax.IsEvent(line))
+        {
+            eventNumber = int.Parse(
+                line.Replace(
+                    ClabKeywords.Event,
+                    string.Empty));
+
+            return true;
+        }
+
+        eventNumber = default;
+        return false;
     }
 
     private static Dictionary<string, IReadOnlyList<IInstruction>> BuildImports(BlockDefinition globals)
@@ -78,14 +95,6 @@ public sealed class ClabParser
         return globals.Instructions.OfType<ImportInstruction>()
             .ToDictionary(import => Path.GetFileNameWithoutExtension(
                 import.FileName), LoadImportedInstructions);
-    }
-
-    private static EventDefinition ParseEvent(ParserContext context)
-    {
-        var eventNumber = int.Parse(context.CurrentLine.Replace(ClabKeywords.Event, string.Empty));
-        context.Next();
-        var instructions = InstructionBlockParser.Parse(context).ToList();
-        return new EventDefinition(eventNumber, instructions);
     }
 
     private static IReadOnlyList<IInstruction> LoadImportedInstructions(ImportInstruction import)
