@@ -1,0 +1,23 @@
+ENTRY
+
+Bowser vous pose une question pour pouvoir récuperer la princess Peach.
+
+Quel age a bowser ? 45, 79 ou 29 ?
+ASK_PLAYER_INPUT age
+
+IF age == 29
+
+Gagné !
+isPeachSaved = true
+
+ELSE
+
+Perdu !
+
+END_IF
+
+IF NOT age == 79
+
+Salaud !
+
+END_IF

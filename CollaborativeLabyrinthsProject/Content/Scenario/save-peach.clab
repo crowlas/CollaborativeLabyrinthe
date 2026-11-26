@@ -1,0 +1,35 @@
+// Pour sauver le princess Peach, il faut gagner un quizz
+
+ENTRY
+
+Il faut sauver la princess Peach
+
+EVENT 1
+
+Bowser vous pose une question pour pouvoir récuperer la princess Peach.
+
+Quel age a bowser ? 45, 79 ou 29 ?
+ASK_PLAYER_INPUT age
+
+IF age == 29
+
+Gagné !
+isPeachSaved = true
+
+ELSE
+
+Perdu !
+
+END_IF
+
+
+EXIT
+
+IF EMPTY isPeachSaved
+
+Vous devez trouvez Peach
+FORBID_MOVE
+
+ELSE
+
+Vous avez sauvé la princess Peach

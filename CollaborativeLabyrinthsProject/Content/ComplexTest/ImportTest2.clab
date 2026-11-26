@@ -1,0 +1,13 @@
+IMPORT ComplexTest/MY_CLAB_METHOD2.clab
+
+ENTRY
+
+CALL MY_CLAB_METHOD2
+
+IF EMPTY MY_CLAB_METHOD2::fileCalledSucessfully
+
+Call failed.
+
+ELSE
+
+Call finished sucessfully.

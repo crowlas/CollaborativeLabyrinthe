@@ -1,4 +1,4 @@
-EVENT 1
+ENTRY
 
 IF EMPTY name
 
