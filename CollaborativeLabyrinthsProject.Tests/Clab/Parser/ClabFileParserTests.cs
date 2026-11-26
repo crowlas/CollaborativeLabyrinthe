@@ -39,7 +39,7 @@ Goodbye
         var instruction = Assert.IsType<DisplayTextInstruction>(
             configuration.Entry.Instructions.Single());
 
-        Assert.Equal(ClabDefaults.EntryText, instruction.Text);
+        Assert.Equal(ClabDefaultsTexts.EntryText, instruction.Text);
     }
 
     [Fact]
@@ -51,6 +51,6 @@ Goodbye
         var instruction = Assert.IsType<DisplayTextInstruction>(
             configuration.Exit.Instructions.Single());
 
-        Assert.Equal(ClabDefaults.ExitText, instruction.Text);
+        Assert.Equal(ClabDefaultsTexts.ExitText, instruction.Text);
     }
 }

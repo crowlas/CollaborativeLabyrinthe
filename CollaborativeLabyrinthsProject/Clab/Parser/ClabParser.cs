@@ -1,4 +1,3 @@
-using CollaborativeLabyrinthsProject.Clab.Language;
 using CollaborativeLabyrinthsProject.Clab.Model;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Clab.Compiler;
@@ -22,9 +21,8 @@ public sealed class ClabParser
     private static RawFloorDefinition ParseRaw(string source)
     {
         var globals = new List<IInstruction>();
-        var context = new ParserContext(
-            source.Split(Environment.NewLine, StringSplitOptions.None));
-
+        var context = new ParserContext(source.Split(
+            Environment.NewLine, StringSplitOptions.None));
         var events = new List<EventDefinition>();
 
         while (!context.EndOfFile)
@@ -37,57 +35,19 @@ public sealed class ClabParser
                 continue;
             }
 
-            if (TryGetEventNumber(line, out var eventNumber))
+            if (EventParser.IsEventBlock(line))
             {
+                var eventNumber = EventParser.ParseEventNumber(line);
                 context.Next();
-                var instructions = InstructionBlockParser.Parse(context);
-                var eventDefinition = new EventDefinition(eventNumber, instructions);
-                events.Add(new EventDefinition(eventNumber, instructions));
+                events.Add(new EventDefinition(eventNumber, InstructionBlockParser.Parse(context)));
                 continue;
             }
+
             globals.Add(InstructionParser.Parse(line));
             context.Next();
         }
-
-        if (!events.Any(e => e.Number == EventNumbers.Entry))
-        {
-            events.Add(new EventDefinition(EventNumbers.Entry,
-                [new DisplayTextInstruction(ClabDefaults.EntryText)]));
-        }
-        if (!events.Any(e => e.Number == EventNumbers.Exit))
-        {
-            events.Add(new EventDefinition(EventNumbers.Exit,
-                [new DisplayTextInstruction(ClabDefaults.ExitText)]));
-        }
+        EventParser.AddMissingDefaults(events);
         return new RawFloorDefinition(new BlockDefinition(globals), events);
-    }
-
-    private static bool TryGetEventNumber(string line, out int eventNumber)
-    {
-        if (ClabSyntax.IsEntry(line))
-        {
-            eventNumber = EventNumbers.Entry;
-            return true;
-        }
-
-        if (ClabSyntax.IsExit(line))
-        {
-            eventNumber = EventNumbers.Exit;
-            return true;
-        }
-
-        if (ClabSyntax.IsEvent(line))
-        {
-            eventNumber = int.Parse(
-                line.Replace(
-                    ClabKeywords.Event,
-                    string.Empty));
-
-            return true;
-        }
-
-        eventNumber = default;
-        return false;
     }
 
     private static Dictionary<string, IReadOnlyList<IInstruction>> BuildImports(BlockDefinition globals)
