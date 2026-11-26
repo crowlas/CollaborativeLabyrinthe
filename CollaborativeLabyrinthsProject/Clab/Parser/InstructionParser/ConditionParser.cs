@@ -9,12 +9,18 @@ internal static class ConditionParser
     {
         text = text.Trim();
 
+        if (text.StartsWith(ClabKeywords.Not))
+        {
+            var innerCondition = text.Replace(ClabKeywords.Not, string.Empty).Trim();
+            return new NotCondition(Parse(innerCondition));
+        }
+
         var andCondition = ParseBinaryCondition(text, ClabOperators.And,
-            (left, right) => new AndCondition(left, right));
+        (left, right) => new AndCondition(left, right));
         if (andCondition is not null) return andCondition;
 
         var orCondition = ParseBinaryCondition(text, ClabOperators.Or,
-            (left, right) => new OrCondition(left, right));
+        (left, right) => new OrCondition(left, right));
         if (orCondition is not null) return orCondition;
 
         if (TrySplit(text, " == ", out var left, out var right))
@@ -29,13 +35,6 @@ internal static class ConditionParser
         {
             return new EmptyCondition(text.Replace(ClabKeywords.Empty, string.Empty));
         }
-
-        if (text.StartsWith(ClabKeywords.Not))
-        {
-            return new NotCondition(new FlagCondition(
-                text.Replace(ClabKeywords.Not, string.Empty).Trim()));
-        }
-
         return new FlagCondition(text);
     }
 

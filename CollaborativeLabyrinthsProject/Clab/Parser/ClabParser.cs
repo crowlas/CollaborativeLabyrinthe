@@ -120,7 +120,9 @@ public sealed class ClabParser
     private static IReadOnlyList<IInstruction> LoadImportedInstructions(ImportInstruction import)
     {
         var source = File.ReadAllText(Path.Combine("Content", import.FileName));
-        return new ClabInstructionFileParser().Parse(source);
+        var instructions = new ClabInstructionFileParser().Parse(source);
+        var nameSpace = Path.GetFileNameWithoutExtension(import.FileName);
+        return new ImportNamespaceRewriter().Rewrite(instructions, nameSpace);
     }
 
     /// <summary>

@@ -28,10 +28,14 @@ public sealed class ControlFlowCompiler
 
     private void CompileIf(IfInstruction ifInstruction, List<IInstruction> output)
     {
+        var elseLabel = $"__IF_ELSE_{_nextLabelId}";
         var endLabel = $"__IF_END_{_nextLabelId++}";
         output.Add(new ConditionalGotoInstruction(
-            Negate(ifInstruction.Condition), endLabel));
+                Negate(ifInstruction.Condition), elseLabel));
         output.AddRange(Compile(ifInstruction.TrueInstructions));
+        output.Add(new GotoInstruction(endLabel));
+        output.Add(new LabelInstruction(elseLabel));
+        output.AddRange(Compile(ifInstruction.FalseInstructions));
         output.Add(new LabelInstruction(endLabel));
     }
 

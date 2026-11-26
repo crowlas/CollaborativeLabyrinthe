@@ -1,5 +1,3 @@
-using CollaborativeLabyrinthsProject.Clab.Language;
-
 namespace CollaborativeLabyrinthsProject.Clab.Language;
 
 public static class ClabSyntax
