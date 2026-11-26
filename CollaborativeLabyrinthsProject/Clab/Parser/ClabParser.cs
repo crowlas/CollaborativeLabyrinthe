@@ -1,4 +1,3 @@
-using CollaborativeLabyrinthsProject.Clab.Language;
 using CollaborativeLabyrinthsProject.Clab.Model;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Clab.Compiler;
@@ -6,28 +5,65 @@ using CollaborativeLabyrinthsProject.Clab.Compiler;
 
 namespace CollaborativeLabyrinthsProject.Clab.Parser;
 
+/// <summary>
+/// Parses a CLAB floor definition.
+///
+/// The parser is responsible for transforming the source text into a
+/// <see cref="FloorConfiguration"/> ready for execution.
+///
+/// Parsing is performed in several stages:
+///
+/// 1. Parse the raw file structure:
+///    - global instructions
+///    - events
+///
+/// 2. Load imported instruction libraries referenced by IMPORT
+///    directives.
+///
+/// 3. Expand CALL instructions using the imported content.
+///
+/// 4. Compile high-level control flow instructions such as IF into
+///    executable instructions (LABEL, GOTO, ConditionalGoto, ...).
+///
+/// The resulting floor configuration only contains executable
+/// instructions and event definitions understood by the runtime.
+/// </summary>
 public sealed class ClabParser
 {
 
+    /// <summary>
+    /// Parses and compiles a CLAB file.
+    ///
+    /// The returned configuration is fully processed:
+    /// imports have been resolved and high-level control flow has been
+    /// compiled into executable instructions.
+    /// </summary>
     public static FloorConfiguration Parse(string source)
     {
         var raw = ParseRaw(source);
         var imports = BuildImports(raw.Globals);
-        return new FloorConfiguration(
-            CompileBlock(raw.Globals, imports),
-            CompileBlock(raw.Entry, imports),
-            raw.Events.Select(e => (EventDefinition)CompileBlock(e, imports)).ToList(),
-            CompileBlock(raw.Exit, imports));
+        var globals = CompileBlock(raw.Globals, imports);
+        var events = raw.Events.Select(e => (EventDefinition)
+            CompileBlock(e, imports)).ToList();
+        return new FloorConfiguration(globals, events);
     }
 
+    /// <summary>
+    /// Parses the source file without applying any compilation step.
+    ///
+    /// This phase only extracts:
+    /// - global instructions
+    /// - event definitions
+    ///
+    /// The returned model may still contain IMPORT, CALL and IF
+    /// instructions which will be processed later by dedicated
+    /// compilation stages.
+    /// </summary>
     private static RawFloorDefinition ParseRaw(string source)
     {
         var globals = new List<IInstruction>();
-        var context = new ParserContext(
-            source.Split(Environment.NewLine, StringSplitOptions.None));
-
-        BlockDefinition? entry = null;
-        BlockDefinition? exit = null;
+        var context = new ParserContext(source.Split(
+            Environment.NewLine, StringSplitOptions.None));
         var events = new List<EventDefinition>();
 
         while (!context.EndOfFile)
@@ -40,39 +76,34 @@ public sealed class ClabParser
                 continue;
             }
 
-            if (ClabSyntax.IsEntry(line))
+            if (EventParser.IsEventBlock(line))
             {
+                var eventNumber = EventParser.ParseEventNumber(line);
                 context.Next();
-                entry = new BlockDefinition(InstructionBlockParser.Parse(context));
-                continue;
-            }
-
-            if (ClabSyntax.IsEvent(line))
-            {
-                events.Add(ParseEvent(context));
-                continue;
-            }
-
-            if (ClabSyntax.IsExit(line))
-            {
-                context.Next();
-                exit = new BlockDefinition(InstructionBlockParser.Parse(context));
+                events.Add(new EventDefinition(eventNumber, InstructionBlockParser.Parse(context)));
                 continue;
             }
 
             globals.Add(InstructionParser.Parse(line));
             context.Next();
         }
-
-        entry ??= new BlockDefinition(
-            [new DisplayTextInstruction(ClabDefaults.EntryText)]);
-
-        exit ??= new BlockDefinition(
-            [new DisplayTextInstruction(ClabDefaults.ExitText)]);
-
-        return new RawFloorDefinition(new BlockDefinition(globals), entry, events, exit);
+        EventParser.AddMissingDefaults(events);
+        return new RawFloorDefinition(new BlockDefinition(globals), events);
     }
 
+    /// <summary>
+    /// Loads all imported instruction libraries declared in the global
+    /// section of the CLAB file.
+    ///
+    /// Libraries are indexed by their file name without extension so
+    /// that:
+    ///
+    /// IMPORT MY_LIBRARY.clab
+    ///
+    /// can later be referenced through:
+    ///
+    /// CALL MY_LIBRARY
+    /// </summary>
     private static Dictionary<string, IReadOnlyList<IInstruction>> BuildImports(BlockDefinition globals)
     {
         return globals.Instructions.OfType<ImportInstruction>()
@@ -80,20 +111,28 @@ public sealed class ClabParser
                 import.FileName), LoadImportedInstructions);
     }
 
-    private static EventDefinition ParseEvent(ParserContext context)
-    {
-        var eventNumber = int.Parse(context.CurrentLine.Replace(ClabKeywords.Event, string.Empty));
-        context.Next();
-        var instructions = InstructionBlockParser.Parse(context).ToList();
-        return new EventDefinition(eventNumber, instructions);
-    }
-
+    /// <summary>
+    /// Parses an imported CLAB instruction library.
+    ///
+    /// Imported files are interpreted as flat instruction lists and do
+    /// not support floor-level concepts such as ENTRY, EVENT or EXIT.
+    /// </summary>
     private static IReadOnlyList<IInstruction> LoadImportedInstructions(ImportInstruction import)
     {
         var source = File.ReadAllText(Path.Combine("Content", import.FileName));
         return new ClabInstructionFileParser().Parse(source);
     }
 
+    /// <summary>
+    /// Applies all compilation stages required to execute a block.
+    ///
+    /// Current compilation stages:
+    /// - import resolution (CALL expansion)
+    /// - control flow compilation (IF transformation)
+    ///
+    /// The method preserves the original block type. Event definitions
+    /// remain event definitions after compilation.
+    /// </summary>
     private static BlockDefinition CompileBlock(BlockDefinition block,
         IReadOnlyDictionary<string, IReadOnlyList<IInstruction>> imports)
     {

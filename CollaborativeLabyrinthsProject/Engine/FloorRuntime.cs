@@ -1,3 +1,4 @@
+using CollaborativeLabyrinthsProject.Clab.Language;
 using CollaborativeLabyrinthsProject.Clab.Model;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Game;
@@ -25,7 +26,7 @@ public sealed class FloorRuntime
         return new EventDefinition(eventNumber,
             [
                 new DisplayTextInstruction(firstVisit ?
-                    GameTexts.FirstVisit(eventNumber) : GameTexts.Revisit(eventNumber))
+                    ClabDefaultsTexts.FirstVisit(eventNumber) : ClabDefaultsTexts.Revisit(eventNumber))
             ]);
     }
 
