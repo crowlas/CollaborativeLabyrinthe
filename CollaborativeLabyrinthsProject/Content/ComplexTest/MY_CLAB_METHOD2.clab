@@ -1,3 +1,7 @@
+IMPORT ComplexTest/MY_CLAB_METHOD.clab
+
+CALL MY_CLAB_METHOD
+
 LABEL START
 
 classic start

@@ -1,23 +1,15 @@
+IMPORT ComplexTest/MY_CLAB_METHOD2.clab
+
 ENTRY
 
-Bowser vous pose une question pour pouvoir récuperer la princess Peach.
+CALL MY_CLAB_METHOD2
 
-Quel age a bowser ? 45, 79 ou 29 ?
-ASK_PLAYER_INPUT age
+IF EMPTY MY_CLAB_METHOD2::fileCalledSucessfully
 
-IF age == 29
-
-Gagné !
-isPeachSaved = true
+Call failed.
 
 ELSE
 
-Perdu !
-
-END_IF
-
-IF NOT age == 79
-
-Salaud !
+Call finished sucessfully.
 
 END_IF
