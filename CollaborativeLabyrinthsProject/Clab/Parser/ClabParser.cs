@@ -106,9 +106,35 @@ public sealed class ClabParser
     /// </summary>
     private static Dictionary<string, IReadOnlyList<IInstruction>> BuildImports(BlockDefinition globals)
     {
-        return globals.Instructions.OfType<ImportInstruction>()
-            .ToDictionary(import => Path.GetFileNameWithoutExtension(
-                import.FileName), LoadImportedInstructions);
+        var imports = new Dictionary<string, IReadOnlyList<IInstruction>>();
+
+        foreach (var import in globals.Instructions.OfType<ImportInstruction>())
+        { LoadImportRecursive(import, imports, []); }
+        return imports;
+    }
+
+    private static void LoadImportRecursive(ImportInstruction import,
+        IDictionary<string, IReadOnlyList<IInstruction>> imports, List<string> importStack)
+    {
+        var name = Path.GetFileNameWithoutExtension(import.FileName);
+        if (imports.ContainsKey(name)) return;
+
+        DetectCircularDependency(name, importStack);
+        importStack.Add(name);
+        var instructions = LoadImportedInstructions(import);
+        imports.Add(name, instructions);
+
+        foreach (var nestedImport in instructions.OfType<ImportInstruction>())
+        { LoadImportRecursive(nestedImport, imports, importStack); }
+
+        importStack.RemoveAt(importStack.Count - 1);
+    }
+
+    private static void DetectCircularDependency(string importName, List<string> importStack)
+    {
+        if (!importStack.Contains(importName)) return;
+        var chain = string.Join(" -> ", importStack.Append(importName));
+        throw new InvalidOperationException($"Circular import detected: {chain}");
     }
 
     /// <summary>

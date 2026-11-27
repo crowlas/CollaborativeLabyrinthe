@@ -1,5 +1,6 @@
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Clab.Parser;
+using CollaborativeLabyrinthsProject.Debugging;
 
 namespace CollaborativeLabyrinthsProject.Clab.Compiler;
 
@@ -21,7 +22,12 @@ public sealed class ImportResolver
 
             if (instruction is CallInstruction call)
             {
-                result.AddRange(_imports[call.MethodName]);
+                DebugLogger.Log($"EXPANDING {call.MethodName}");
+                if (!_imports.TryGetValue(call.MethodName, out var importedInstructions))
+                {
+                    throw new InvalidOperationException($"Unknown imported method '{call.MethodName}'.");
+                }
+                result.AddRange(Resolve(importedInstructions));
                 continue;
             }
             result.Add(instruction);
