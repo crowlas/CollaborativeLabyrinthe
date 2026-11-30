@@ -24,4 +24,7 @@ public static class ClabKeywords
     public const string Import = "IMPORT ";
     public const string Call = "CALL ";
 
+    public const string While = "WHILE ";
+    public const string EndWhile = "END_WHILE";
+
 }
