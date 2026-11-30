@@ -27,9 +27,30 @@ public sealed class ControlFlowCompiler
                 CompileWhile(whileInstruction, result);
                 continue;
             }
+
+            if (instruction is ForInstruction forInstruction)
+            {
+                CompileFor(forInstruction, result);
+                continue;
+            }
+
             result.Add(instruction);
         }
         return result;
+    }
+
+    private void CompileFor(ForInstruction forInstruction, List<IInstruction> output)
+    {
+        var startLabel = $"__FOR_START_{_nextLabelId}";
+        var endLabel = $"__FOR_END_{_nextLabelId++}";
+        output.Add(new NumericAssignmentInstruction(forInstruction.VariableName, forInstruction.StartValue));
+        output.Add(new LabelInstruction(startLabel));
+        output.Add(new ConditionalGotoInstruction(new NumericCondition(
+            forInstruction.VariableName, forInstruction.EndValue + 1), endLabel));
+        output.AddRange(Compile(forInstruction.Instructions));
+        output.Add(new NumericDeltaInstruction(forInstruction.VariableName, 1));
+        output.Add(new GotoInstruction(startLabel));
+        output.Add(new LabelInstruction(endLabel));
     }
 
     private void CompileWhile(WhileInstruction whileInstruction, List<IInstruction> output)

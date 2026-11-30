@@ -26,4 +26,9 @@ public static class ClabSyntax
     {
         return line.StartsWith(ClabKeywords.While);
     }
+
+    public static bool IsFor(string line)
+    {
+        return line.StartsWith(ClabKeywords.For);
+    }
 }

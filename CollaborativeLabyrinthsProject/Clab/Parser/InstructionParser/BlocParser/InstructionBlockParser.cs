@@ -30,6 +30,7 @@ internal static class InstructionBlockParser
         var line = context.CurrentLine;
         if (ClabSyntax.IsIf(line)) return IfParser.ParseIfInstruction(context);
         if (ClabSyntax.IsWhile(line)) return WhileParser.ParseWhileInstruction(context);
+        if (ClabSyntax.IsFor(line)) return ForParser.ParseForInstruction(context);
         context.Next();
         return InstructionParser.Parse(line);
     }

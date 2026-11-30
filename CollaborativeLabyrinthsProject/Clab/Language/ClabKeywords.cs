@@ -27,4 +27,6 @@ public static class ClabKeywords
     public const string While = "WHILE ";
     public const string EndWhile = "END_WHILE";
 
+    public const string For = "FOR ";
+    public const string EndFor = "END_FOR";
 }
