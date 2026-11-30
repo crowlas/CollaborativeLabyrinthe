@@ -29,8 +29,30 @@ internal static class InstructionBlockParser
     {
         var line = context.CurrentLine;
         if (ClabSyntax.IsIf(line)) return ParseIfInstruction(context);
+        if (ClabSyntax.IsWhile(line)) return ParseWhileInstruction(context);
         context.Next();
         return InstructionParser.Parse(line);
+    }
+
+    private static WhileInstruction ParseWhileInstruction(ParserContext context)
+    {
+        var line = context.CurrentLine;
+        var conditionText = line.Replace(ClabKeywords.While, string.Empty);
+        var condition = ConditionParser.Parse(conditionText);
+        context.Next();
+        var instructions = ParseWhileBody(context);
+        if (!context.EndOfFile && context.CurrentLine == ClabKeywords.EndWhile) context.Next();
+        return new WhileInstruction(condition, instructions);
+    }
+
+    private static List<IInstruction> ParseWhileBody(ParserContext context)
+    {
+        return ParseUntil(context, IsWhileBoundary);
+    }
+
+    private static bool IsWhileBoundary(ParserContext context)
+    {
+        return context.CurrentLine == ClabKeywords.EndWhile;
     }
 
     private static IfInstruction ParseIfInstruction(ParserContext context)

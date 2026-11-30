@@ -21,9 +21,26 @@ public sealed class ControlFlowCompiler
                 CompileIf(ifInstruction, result);
                 continue;
             }
+
+            if (instruction is WhileInstruction whileInstruction)
+            {
+                CompileWhile(whileInstruction, result);
+                continue;
+            }
             result.Add(instruction);
         }
         return result;
+    }
+
+    private void CompileWhile(WhileInstruction whileInstruction, List<IInstruction> output)
+    {
+        var startLabel = $"__WHILE_START_{_nextLabelId}";
+        var endLabel = $"__WHILE_END_{_nextLabelId++}";
+        output.Add(new LabelInstruction(startLabel));
+        output.Add(new ConditionalGotoInstruction(Negate(whileInstruction.Condition), endLabel));
+        output.AddRange(Compile(whileInstruction.Instructions));
+        output.Add(new GotoInstruction(startLabel));
+        output.Add(new LabelInstruction(endLabel));
     }
 
     private void CompileIf(IfInstruction ifInstruction, List<IInstruction> output)
@@ -31,7 +48,7 @@ public sealed class ControlFlowCompiler
         var elseLabel = $"__IF_ELSE_{_nextLabelId}";
         var endLabel = $"__IF_END_{_nextLabelId++}";
         output.Add(new ConditionalGotoInstruction(
-                Negate(ifInstruction.Condition), elseLabel));
+            Negate(ifInstruction.Condition), elseLabel));
         output.AddRange(Compile(ifInstruction.TrueInstructions));
         output.Add(new GotoInstruction(endLabel));
         output.Add(new LabelInstruction(elseLabel));

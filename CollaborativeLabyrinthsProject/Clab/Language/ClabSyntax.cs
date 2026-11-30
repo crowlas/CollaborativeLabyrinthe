@@ -21,4 +21,9 @@ public static class ClabSyntax
     {
         return line.StartsWith(ClabKeywords.If);
     }
+
+    public static bool IsWhile(string line)
+    {
+        return line.StartsWith(ClabKeywords.While);
+    }
 }
