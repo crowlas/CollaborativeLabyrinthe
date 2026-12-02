@@ -23,8 +23,7 @@ public sealed class FloorConfigurationTests
 
     private static FloorConfiguration CreateConfiguration(params EventDefinition[] events)
     {
-        var allEvents = new List<EventDefinition>
-        { new(EventNumbers.Entry, []) };
+        var allEvents = new List<EventDefinition> { new(EventNumbers.Entry, []) };
         allEvents.AddRange(events);
         allEvents.Add(new EventDefinition(EventNumbers.Exit, []));
         return new FloorConfiguration(new BlockDefinition([]), allEvents);
