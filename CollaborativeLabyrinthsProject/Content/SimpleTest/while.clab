@@ -1,0 +1,9 @@
+ENTRY
+
+attempt = 0
+WHILE NOT attempt == 3
+
+Attempt : $attempt
+attempt += 1
+
+END_WHILE
