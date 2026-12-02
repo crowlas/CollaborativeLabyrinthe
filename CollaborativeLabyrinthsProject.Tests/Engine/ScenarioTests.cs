@@ -30,8 +30,8 @@ EXIT
         var registry = new FlagRegistry();
         var output = new FakeTextOutput();
         var interpreter = new ClabInterpreter(registry, output);
-        interpreter.Execute(configuration.Events[0].Instructions);
-        interpreter.Execute(configuration.Events[1].Instructions);
+        interpreter.Execute(configuration.Events.Single(e => e.Number == 1).Instructions);
+        interpreter.Execute(configuration.Events.Single(e => e.Number == 2).Instructions);
         Assert.True(registry.GetBool("door_open"));
     }
 }

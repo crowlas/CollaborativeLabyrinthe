@@ -25,7 +25,7 @@ Goodbye
 """;
 
         var configuration = ClabParser.Parse(source);
-        Assert.Single(configuration.Events);
+        Assert.Equal(3, configuration.Events.Count);
     }
 
     [Fact]

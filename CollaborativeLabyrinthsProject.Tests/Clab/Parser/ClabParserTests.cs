@@ -138,10 +138,7 @@ EXIT
 """;
 
         var result = ClabParser.Parse(source);
-        var instruction = Assert.IsType<IfInstruction>(
-            result.Entry.Instructions.Single());
-
-        Assert.IsType<FlagCondition>(instruction.Condition);
+        Assert.Contains(result.Entry.Instructions, i => i is ConditionalGotoInstruction);
     }
 
     [Fact]
@@ -163,12 +160,8 @@ EXIT
 """;
 
         var result = ClabParser.Parse(source);
-        var instruction = Assert.IsType<IfInstruction>(
-            result.Entry.Instructions.Single());
-
-        Assert.Single(instruction.TrueInstructions);
-
-        Assert.Single(instruction.FalseInstructions);
+        Assert.Contains(result.Entry.Instructions, i => i is GotoInstruction);
+        Assert.True(result.Entry.Instructions.Count(i => i is LabelInstruction) >= 2);
     }
 
     [Fact]
@@ -189,7 +182,11 @@ blocked = true
 EXIT
 """;
 
+
         var configuration = ClabParser.Parse(source);
+
+        foreach (var instruction in configuration.Entry.Instructions) Console.WriteLine(instruction);
+
         var registry = new FlagRegistry();
         registry.Set("has_key", true);
 

@@ -1,3 +1,4 @@
+using CollaborativeLabyrinthsProject.Clab.Compiler;
 using CollaborativeLabyrinthsProject.Clab.Model.Conditions;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Engine;
@@ -27,11 +28,11 @@ public sealed class ClabInterpreterTests
     {
         var (registry, _, interpreter) = CreateInterpreter();
         registry.Set("has_key", true);
-        interpreter.Execute(
+        interpreter.Execute(new ControlFlowCompiler().Compile(
         [
             new IfInstruction(new FlagCondition("has_key"),
                 [new FlagAssignmentInstruction("door_open", true)], [])
-        ]);
+        ]));
         Assert.True(registry.GetBool("door_open"));
     }
 
@@ -39,11 +40,11 @@ public sealed class ClabInterpreterTests
     public void Should_Execute_Else_Branch()
     {
         var (registry, _, interpreter) = CreateInterpreter();
-        interpreter.Execute(
+        interpreter.Execute(new ControlFlowCompiler().Compile(
         [
             new IfInstruction(new FlagCondition("has_key"),
                 [], [new FlagAssignmentInstruction("blocked", true)])
-        ]);
+        ]));
         Assert.True(registry.GetBool("blocked"));
     }
 
@@ -76,11 +77,11 @@ public sealed class ClabInterpreterTests
     {
         var (registry, _, interpreter) = CreateInterpreter();
         registry.Set("coins", 5);
-        interpreter.Execute(
+        interpreter.Execute(new ControlFlowCompiler().Compile(
         [
             new IfInstruction(new NumericCondition("coins", 5),
                 [new FlagAssignmentInstruction("can_buy", true)], [])
-        ]);
+        ]));
         Assert.True(registry.GetBool("can_buy"));
     }
 
@@ -89,11 +90,11 @@ public sealed class ClabInterpreterTests
     {
         var (registry, _, interpreter) = CreateInterpreter();
         registry.Set("coins", 2);
-        interpreter.Execute(
+        interpreter.Execute(new ControlFlowCompiler().Compile(
         [
             new IfInstruction(new NumericCondition("coins", 5),
             [], [new FlagAssignmentInstruction("too_poor", true)])
-        ]);
+        ]));
         Assert.True(registry.GetBool("too_poor"));
     }
 }
