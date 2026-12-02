@@ -2,49 +2,49 @@ using CollaborativeLabyrinthsProject.Clab.Model;
 
 namespace CollaborativeLabyrinthsProject.Tests.Clab.Model;
 
-public class FloorConfigurationTests
+public sealed class FloorConfigurationTests
 {
     [Fact]
     public void Should_Create_Floor_Configuration()
     {
-        var entry = new BlockDefinition([]);
-        var exit = new BlockDefinition([]);
-
-        var floor = new FloorConfiguration(
-            entry,
-            [],
-            exit);
-
+        var floor = CreateConfiguration();
         Assert.NotNull(floor);
     }
 
     [Fact]
     public void EventCount_Should_Be_Highest_Event_Number()
     {
-        var configuration =
-            new FloorConfiguration(
-                new BlockDefinition([]),
-                [
-                    new EventDefinition(10, [])
-                ],
-                new BlockDefinition([]));
-
-        Assert.Equal(
-            10,
-            configuration.EventCount);
+        var configuration = CreateConfiguration(new EventDefinition(10, []));
+        Assert.Equal(10, configuration.EventCount);
     }
 
     [Fact]
-    public void EventCount_Should_Be_Zero_When_No_Events_Exist()
+    public void EventCount_Should_Be_Zero_When_No_User_Event_Exists()
     {
-        var configuration =
-            new FloorConfiguration(
-                new BlockDefinition([]),
-                [],
-                new BlockDefinition([]));
+        var configuration = CreateConfiguration();
+        Assert.Equal(0, configuration.EventCount);
+    }
 
-        Assert.Equal(
-            0,
-            configuration.EventCount);
+    [Fact]
+    public void Should_Return_Entry_Event()
+    {
+        var configuration = CreateConfiguration();
+        Assert.Equal(EventNumbers.Entry, configuration.Entry.Number);
+    }
+
+    [Fact]
+    public void Should_Return_Exit_Event()
+    {
+        var configuration = CreateConfiguration();
+        Assert.Equal(EventNumbers.Exit, configuration.Exit.Number);
+    }
+
+    private static FloorConfiguration CreateConfiguration(params EventDefinition[] events)
+    {
+        var allEvents = new List<EventDefinition>
+        { new(EventNumbers.Entry, []) };
+        allEvents.AddRange(events);
+        allEvents.Add(new EventDefinition(EventNumbers.Exit, []));
+        return new FloorConfiguration(new BlockDefinition([]), allEvents);
     }
 }
