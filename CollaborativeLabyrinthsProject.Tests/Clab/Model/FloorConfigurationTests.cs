@@ -5,16 +5,12 @@ namespace CollaborativeLabyrinthsProject.Tests.Clab.Model;
 public sealed class FloorConfigurationTests
 {
     [Fact]
-    public void Should_Create_Floor_Configuration()
+    public void Empty_Configuration_Should_Behave_Correctly()
     {
         var configuration = CreateConfiguration();
-        // Should_Create_Floor_Configuration
         Assert.NotNull(configuration);
-        // EventCount_Should_Be_Zero_When_No_User_Event_Exists
         Assert.Equal(0, configuration.EventCount);
-        // Should_Return_Entry_Event
         Assert.Equal(EventNumbers.Entry, configuration.Entry.Number);
-        // Should_Return_Exit_Event
         Assert.Equal(EventNumbers.Exit, configuration.Exit.Number);
     }
 
