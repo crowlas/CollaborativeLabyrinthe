@@ -4,7 +4,7 @@ ENTRY
 
 Il faut sauver la princess Peach
 
-EVENT 1
+EVENT 15
 
 Bowser vous pose une question pour pouvoir récuperer la princess Peach.
 
@@ -19,6 +19,7 @@ isPeachSaved = true
 ELSE
 
 Perdu !
+isPeachSaved = false
 
 END_IF
 
@@ -32,4 +33,6 @@ FORBID_MOVE
 
 ELSE
 
-Vous avez sauvé la princess Peach
+Vous avez sauvé la princess Peach.
+
+END_IF

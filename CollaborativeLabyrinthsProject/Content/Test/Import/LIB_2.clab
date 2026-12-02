@@ -1,0 +1,5 @@
+IMPORT Test/Import/LIB_2.clab
+
+This text has been shown from LIB_2
+
+CALL MY_CLAB_METHOD

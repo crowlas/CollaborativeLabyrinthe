@@ -1,0 +1,13 @@
+IMPORT Test/Import/LIB_2.clab
+
+ENTRY
+
+CALL LIB_2
+
+IF EMPTY LIB_2::fileCalledSucessfully
+
+Call failed.
+
+ELSE
+
+Call finished sucessfully.

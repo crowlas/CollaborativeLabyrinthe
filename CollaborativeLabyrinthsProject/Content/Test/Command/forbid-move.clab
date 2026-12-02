@@ -1,0 +1,7 @@
+EVENT 1
+
+The gate is locked.
+
+FORBID_MOVE
+
+// the game is most likely stuck
