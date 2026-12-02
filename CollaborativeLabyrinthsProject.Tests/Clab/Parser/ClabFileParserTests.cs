@@ -24,18 +24,14 @@ EXIT
 Goodbye
 """;
 
-        var parser = new ClabParser();
-        var configuration = parser.Parse(source);
-
+        var configuration = ClabParser.Parse(source);
         Assert.Single(configuration.Events);
     }
 
     [Fact]
     public void Should_Create_Default_Entry_When_Missing()
     {
-        var parser = new ClabParser();
-        var configuration = parser.Parse(string.Empty);
-
+        var configuration = ClabParser.Parse(string.Empty);
         var instruction = Assert.IsType<DisplayTextInstruction>(
             configuration.Entry.Instructions.Single());
 
@@ -45,9 +41,7 @@ Goodbye
     [Fact]
     public void Should_Create_Default_Exit_When_Missing()
     {
-        var parser = new ClabParser();
-        var configuration = parser.Parse(string.Empty);
-
+        var configuration = ClabParser.Parse(string.Empty);
         var instruction = Assert.IsType<DisplayTextInstruction>(
             configuration.Exit.Instructions.Single());
 

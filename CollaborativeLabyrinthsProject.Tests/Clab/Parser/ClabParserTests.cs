@@ -22,9 +22,7 @@ EXIT
 You escape.
 """;
 
-        var parser = new ClabParser();
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         Assert.NotNull(result);
     }
 
@@ -42,9 +40,7 @@ EXIT
 You escape.
 """;
 
-        var parser = new ClabParser();
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         Assert.Single(result.Entry.Instructions);
     }
 
@@ -62,9 +58,7 @@ EXIT
 You escape.
 """;
 
-        var parser = new ClabParser();
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         Assert.Single(result.Exit.Instructions);
     }
 
@@ -80,9 +74,7 @@ has_key = true
 EXIT
 """;
 
-        var parser = new ClabParser();
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         var instruction = Assert.IsType<FlagAssignmentInstruction>(
             result.Entry.Instructions.Single());
 
@@ -102,9 +94,7 @@ has_key = false
 EXIT
 """;
 
-        var parser = new ClabParser();
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         var instruction = Assert.IsType<FlagAssignmentInstruction>(
             result.Entry.Instructions.Single());
 
@@ -124,9 +114,7 @@ FORBID_MOVE
 EXIT
 """;
 
-        var parser = new ClabParser();
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         Assert.IsType<ForbidMoveInstruction>(
             result.Entry.Instructions.Single());
     }
@@ -149,9 +137,7 @@ The door is locked.
 EXIT
 """;
 
-        var parser = new ClabParser();
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         var instruction = Assert.IsType<IfInstruction>(
             result.Entry.Instructions.Single());
 
@@ -176,10 +162,7 @@ The door is locked.
 EXIT
 """;
 
-        var parser = new ClabParser();
-
-        var result = parser.Parse(source);
-
+        var result = ClabParser.Parse(source);
         var instruction = Assert.IsType<IfInstruction>(
             result.Entry.Instructions.Single());
 
@@ -206,9 +189,7 @@ blocked = true
 EXIT
 """;
 
-        var parser = new ClabParser();
-        var configuration = parser.Parse(source);
-
+        var configuration = ClabParser.Parse(source);
         var registry = new FlagRegistry();
         registry.Set("has_key", true);
 

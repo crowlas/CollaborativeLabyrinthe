@@ -26,18 +26,12 @@ door_open = true
 EXIT
 """;
 
-        var configuration = new ClabParser().Parse(source);
-
+        var configuration = ClabParser.Parse(source);
         var registry = new FlagRegistry();
-
         var output = new FakeTextOutput();
-
         var interpreter = new ClabInterpreter(registry, output);
-
         interpreter.Execute(configuration.Events[0].Instructions);
-
         interpreter.Execute(configuration.Events[1].Instructions);
-
         Assert.True(registry.GetBool("door_open"));
     }
 }
