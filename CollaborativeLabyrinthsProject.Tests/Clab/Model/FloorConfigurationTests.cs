@@ -7,8 +7,15 @@ public sealed class FloorConfigurationTests
     [Fact]
     public void Should_Create_Floor_Configuration()
     {
-        var floor = CreateConfiguration();
-        Assert.NotNull(floor);
+        var configuration = CreateConfiguration();
+        // Should_Create_Floor_Configuration
+        Assert.NotNull(configuration);
+        // EventCount_Should_Be_Zero_When_No_User_Event_Exists
+        Assert.Equal(0, configuration.EventCount);
+        // Should_Return_Entry_Event
+        Assert.Equal(EventNumbers.Entry, configuration.Entry.Number);
+        // Should_Return_Exit_Event
+        Assert.Equal(EventNumbers.Exit, configuration.Exit.Number);
     }
 
     [Fact]
@@ -16,27 +23,6 @@ public sealed class FloorConfigurationTests
     {
         var configuration = CreateConfiguration(new EventDefinition(10, []));
         Assert.Equal(10, configuration.EventCount);
-    }
-
-    [Fact]
-    public void EventCount_Should_Be_Zero_When_No_User_Event_Exists()
-    {
-        var configuration = CreateConfiguration();
-        Assert.Equal(0, configuration.EventCount);
-    }
-
-    [Fact]
-    public void Should_Return_Entry_Event()
-    {
-        var configuration = CreateConfiguration();
-        Assert.Equal(EventNumbers.Entry, configuration.Entry.Number);
-    }
-
-    [Fact]
-    public void Should_Return_Exit_Event()
-    {
-        var configuration = CreateConfiguration();
-        Assert.Equal(EventNumbers.Exit, configuration.Exit.Number);
     }
 
     private static FloorConfiguration CreateConfiguration(params EventDefinition[] events)
