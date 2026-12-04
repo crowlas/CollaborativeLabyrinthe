@@ -52,8 +52,23 @@ public sealed class ImportNamespaceRewriter
             FlagCondition flag =>
                 new FlagCondition(Prefix(nameSpace, flag.FlagName)),
 
+            TextCondition text =>
+                new TextCondition(Prefix(nameSpace, text.FlagName), text.ExpectedValue),
+
+            NumericCondition numeric =>
+                new NumericCondition(Prefix(nameSpace, numeric.FlagName), numeric.Value),
+
+            EmptyCondition empty =>
+                new EmptyCondition(Prefix(nameSpace, empty.VariableName)),
+
             NotCondition not =>
                 new NotCondition(RewriteCondition(not.InnerCondition, nameSpace)),
+
+            AndCondition and =>
+                new AndCondition(RewriteCondition(and.Left, nameSpace), RewriteCondition(and.Right, nameSpace)),
+
+            OrCondition or =>
+                new OrCondition(RewriteCondition(or.Left, nameSpace), RewriteCondition(or.Right, nameSpace)),
 
             _ => condition
         };
