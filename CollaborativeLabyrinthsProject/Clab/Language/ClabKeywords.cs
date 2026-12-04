@@ -29,4 +29,6 @@ public static class ClabKeywords
 
     public const string For = "FOR ";
     public const string EndFor = "END_FOR";
+
+    public const string OnMove = "ON_MOVE";
 }

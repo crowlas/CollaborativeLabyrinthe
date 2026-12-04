@@ -80,10 +80,22 @@ public sealed class ExplorationGame
         }
     }
 
+    private InterpreterOutcome ExecuteOnMove(Position previousPosition)
+    {
+        var outcome = _runtime.ExecuteOnMove(_interpreter);
+        _interaction.HandleOutcome(outcome);
+        if (outcome is CompletedOutcome completed && completed.MovementForbidden)
+            _player.MoveTo(previousPosition);
+        return outcome;
+    }
+
     private bool TryMove(string? command)
     {
         var previousPosition = _player.Position;
         var travelledTiles = _movementService.Move(_player, _floor, command);
+
+        var moveOutcome = ExecuteOnMove(previousPosition);
+        if (moveOutcome is CompletedOutcome moveCompleted && moveCompleted.MovementForbidden) return false;
 
         var outcome = _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
         _interaction.HandleOutcome(outcome);

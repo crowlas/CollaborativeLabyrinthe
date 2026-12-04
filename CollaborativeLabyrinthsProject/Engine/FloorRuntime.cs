@@ -20,6 +20,14 @@ public sealed class FloorRuntime
         return FindEvent(eventNumber) ?? CreateDefaultEvent(eventNumber);
     }
 
+    public EventDefinition OnMove =>
+        FindEvent(EventNumbers.OnMove) ?? new EventDefinition(EventNumbers.OnMove, []);
+
+    public InterpreterOutcome ExecuteOnMove(ClabInterpreter interpreter)
+    {
+        return interpreter.Execute(OnMove.Instructions);
+    }
+
     private EventDefinition CreateDefaultEvent(int eventNumber)
     {
         var firstVisit = _visitedDefaultEvents.Add(eventNumber);

@@ -12,6 +12,11 @@ public static class ClabSyntax
         return line == ClabKeywords.Exit;
     }
 
+    public static bool IsOnMove(string line)
+    {
+        return line == ClabKeywords.OnMove;
+    }
+
     public static bool IsEvent(string line)
     {
         return line.StartsWith(ClabKeywords.Event);

@@ -12,4 +12,8 @@ public sealed record FloorConfiguration(
 
     public EventDefinition Exit =>
         Events.Single(e => e.Number == EventNumbers.Exit);
+
+    public EventDefinition OnMove =>
+        Events.SingleOrDefault(e => e.Number == EventNumbers.OnMove)
+            ?? new EventDefinition(EventNumbers.OnMove, []);
 }
