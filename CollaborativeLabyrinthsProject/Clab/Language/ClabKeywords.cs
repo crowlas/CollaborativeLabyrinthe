@@ -6,6 +6,9 @@ public static class ClabKeywords
     public const string Event = "EVENT ";
     public const string Exit = "EXIT";
 
+    public const string OnMove = "ON_MOVE";
+    public const string OnRefresh = "ON_REFRESH";
+
     public const string If = "IF ";
     public const string Else = "ELSE";
     public const string EndIf = "END_IF";
@@ -29,6 +32,4 @@ public static class ClabKeywords
 
     public const string For = "FOR ";
     public const string EndFor = "END_FOR";
-
-    public const string OnMove = "ON_MOVE";
 }

@@ -65,6 +65,7 @@ public sealed class ExplorationGame
 
     private void Render()
     {
+        _runtime.ExecuteOnRefresh(_interpreter);
         _renderer.Render(_context.ViewMode, _floor, _player.Position,
             _registry, _output, _context.MovementFeedback);
         _context.MovementFeedback = null;
@@ -93,6 +94,8 @@ public sealed class ExplorationGame
     {
         var previousPosition = _player.Position;
         var travelledTiles = _movementService.Move(_player, _floor, command);
+
+        if (travelledTiles == 0) return false;
 
         var moveOutcome = ExecuteOnMove(previousPosition);
         if (moveOutcome is CompletedOutcome moveCompleted && moveCompleted.MovementForbidden) return false;

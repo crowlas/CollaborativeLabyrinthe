@@ -1,0 +1,11 @@
+ON_REFRESH
+
+Steps : $steps
+
+ON_MOVE
+
+steps += 1
+
+EVENT 1
+
+You look tired.
