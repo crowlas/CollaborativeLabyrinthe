@@ -1,6 +1,6 @@
 steps = 0
 
-ON_REFRESH
+ON_TURN_START
 
 Steps : $steps
 

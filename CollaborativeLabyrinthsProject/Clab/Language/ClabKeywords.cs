@@ -7,7 +7,7 @@ public static class ClabKeywords
     public const string Exit = "EXIT";
 
     public const string OnMove = "ON_MOVE";
-    public const string OnRefresh = "ON_REFRESH";
+    public const string OnTurnStart = "ON_TURN_START";
 
     public const string If = "IF ";
     public const string Else = "ELSE";

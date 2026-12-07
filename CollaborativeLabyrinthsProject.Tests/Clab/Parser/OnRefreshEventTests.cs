@@ -9,19 +9,19 @@ public sealed class ClabOnMoveIntegrationTests
     public void Should_Execute_OnRefresh_Event()
     {
         var runtime = CreateRuntime(new EventDefinition(
-            EventNumbers.OnRefresh, [new FlagAssignmentInstruction("refreshed", true)]));
+            EventNumbers.OnTurnStart, [new FlagAssignmentInstruction("refreshed", true)]));
         var registry = new FlagRegistry();
         var interpreter = new ClabInterpreter(registry, new FakeTextOutput());
-        runtime.ExecuteOnRefresh(interpreter);
+        runtime.ExecuteOnTurnStart(interpreter);
 
         Assert.True(registry.GetBool("refreshed"));
     }
 
     [Fact]
-    public void Should_Return_Empty_OnRefresh_When_Missing()
+    public void Should_Return_Empty_OnTurnStart_When_Missing()
     {
         var runtime = CreateRuntime();
-        Assert.Empty(runtime.OnRefresh.Instructions);
+        Assert.Empty(runtime.OnTurnStart.Instructions);
     }
 
     private static FloorRuntime CreateRuntime(params EventDefinition[] events)

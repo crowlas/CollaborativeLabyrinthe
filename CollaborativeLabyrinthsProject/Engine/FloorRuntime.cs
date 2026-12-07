@@ -23,16 +23,16 @@ public sealed class FloorRuntime
     public EventDefinition OnMove =>
         FindEvent(EventNumbers.OnMove) ?? new EventDefinition(EventNumbers.OnMove, []);
 
-    public EventDefinition OnRefresh => _configuration.OnRefresh;
+    public EventDefinition OnTurnStart => _configuration.OnTurnStart;
 
     public InterpreterOutcome ExecuteOnMove(ClabInterpreter interpreter)
     {
         return interpreter.Execute(OnMove.Instructions);
     }
 
-    public InterpreterOutcome ExecuteOnRefresh(ClabInterpreter interpreter)
+    public InterpreterOutcome ExecuteOnTurnStart(ClabInterpreter interpreter)
     {
-        return interpreter.Execute(OnRefresh.Instructions);
+        return interpreter.Execute(OnTurnStart.Instructions);
     }
 
     private EventDefinition CreateDefaultEvent(int eventNumber)

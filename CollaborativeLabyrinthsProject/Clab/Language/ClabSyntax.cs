@@ -17,9 +17,9 @@ public static class ClabSyntax
         return line == ClabKeywords.OnMove;
     }
 
-    public static bool IsOnRefresh(string line)
+    public static bool IsOnTurnStart(string line)
     {
-        return line == ClabKeywords.OnRefresh;
+        return line == ClabKeywords.OnTurnStart;
     }
 
     public static bool IsEvent(string line)

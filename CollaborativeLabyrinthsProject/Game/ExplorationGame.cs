@@ -65,7 +65,7 @@ public sealed class ExplorationGame
 
     private void Render()
     {
-        _runtime.ExecuteOnRefresh(_interpreter);
+        _runtime.ExecuteOnTurnStart(_interpreter);
         _renderer.Render(_context.ViewMode, _floor, _player.Position,
             _registry, _output, _context.MovementFeedback);
         _context.MovementFeedback = null;

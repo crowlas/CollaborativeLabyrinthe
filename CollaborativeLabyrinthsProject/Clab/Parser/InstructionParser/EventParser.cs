@@ -54,7 +54,7 @@ internal static class EventParser
     public static bool IsEventBlock(string line)
     {
         return ClabSyntax.IsEntry(line) || ClabSyntax.IsExit(line) || ClabSyntax.IsEvent(line)
-            || ClabSyntax.IsOnMove(line) || ClabSyntax.IsOnRefresh(line);
+            || ClabSyntax.IsOnMove(line) || ClabSyntax.IsOnTurnStart(line);
     }
 
     /// <summary>
@@ -71,7 +71,7 @@ internal static class EventParser
             ClabKeywords.Entry => EventNumbers.Entry,
             ClabKeywords.Exit => EventNumbers.Exit,
             ClabKeywords.OnMove => EventNumbers.OnMove,
-            ClabKeywords.OnRefresh => EventNumbers.OnRefresh,
+            ClabKeywords.OnTurnStart => EventNumbers.OnOnTurnStart,
             _ => int.Parse(line.Replace(ClabKeywords.Event, string.Empty))
         };
     }
