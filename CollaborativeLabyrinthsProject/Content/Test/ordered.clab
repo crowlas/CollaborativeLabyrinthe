@@ -9,6 +9,8 @@ ELSE
 You just arrived to this floor.
 isReturn = true
 
+END_IF
+
 EVENT 1
 
 IF has_key
@@ -20,6 +22,8 @@ ELSE
 You find a rusty key.
 
 has_key = true
+
+END_IF
 
 EVENT 2
 
@@ -33,6 +37,8 @@ ELSE
 
 The mechanism will not move.
 
+END_IF
+
 EVENT 3
 
 IF mechanism_enabled
@@ -45,6 +51,8 @@ ELSE
 
 You do not understand how this device works.
 
+END_IF
+
 EXIT
 
 IF secret_path_found
@@ -56,3 +64,5 @@ ELSE
 The exit remains sealed.
 
 FORBID_MOVE
+
+END_IF
