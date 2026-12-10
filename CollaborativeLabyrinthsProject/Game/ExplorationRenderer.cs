@@ -69,11 +69,8 @@ public sealed class ExplorationRenderer
     private void RenderPassages(Floor floor, Position playerPosition)
     {
         Console.WriteLine(ClabDefaultsTexts.Passages);
-        foreach (var direction in new DirectionService()
-            .GetAvailableDirections(floor, playerPosition))
-        {
+        foreach (var direction in new DirectionService().GetAvailableDirections(floor, playerPosition))
             Console.WriteLine($"- {direction}");
-        }
     }
 
     private void RenderMap(Floor floor, Position playerPosition)

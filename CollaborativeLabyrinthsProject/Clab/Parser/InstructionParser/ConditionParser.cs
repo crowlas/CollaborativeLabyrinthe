@@ -24,17 +24,14 @@ internal static class ConditionParser
         if (orCondition is not null) return orCondition;
 
         if (TrySplit(text, " == ", out var left, out var right))
-        {
             return new TextCondition(left.Trim(), right.Trim());
-        }
 
         var numericCondition = ParseNumericCondition(text);
         if (numericCondition is not null) return numericCondition;
 
         if (text.StartsWith(ClabKeywords.Empty))
-        {
             return new EmptyCondition(text.Replace(ClabKeywords.Empty, string.Empty));
-        }
+
         return new FlagCondition(text);
     }
 

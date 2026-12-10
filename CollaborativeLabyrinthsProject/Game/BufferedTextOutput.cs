@@ -12,9 +12,7 @@ public sealed class BufferedTextOutput : ITextOutput
     public IReadOnlyList<string> Consume()
     {
         var messages = _messages.ToList();
-
         _messages.Clear();
-
         return messages;
     }
 }

@@ -170,7 +170,6 @@ public sealed class ClabParser
         return block switch
         {
             EventDefinition e => new EventDefinition(e.Number, instructions),
-
             _ => new BlockDefinition(instructions)
         };
     }

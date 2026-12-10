@@ -12,12 +12,8 @@ internal sealed class ParserContext
     {
         get
         {
-            if (EndOfFile)
-            {
-                throw new InvalidOperationException(
-                    "Cannot access CurrentLine after reaching end of file.");
-            }
-
+            if (EndOfFile) throw new InvalidOperationException(
+                "Cannot access CurrentLine after reaching end of file.");
             return Lines[Index].Trim();
         }
     }

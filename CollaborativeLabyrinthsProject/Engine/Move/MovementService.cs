@@ -17,17 +17,13 @@ public sealed class MovementService
 
     private int Step(Player player, Floor floor, int deltaX, int deltaY)
     {
-        var target = new Position(
-            player.Position.X + deltaX,
-            player.Position.Y + deltaY);
-
+        var target = new Position(player.Position.X + deltaX, player.Position.Y + deltaY);
         return TryMove(player, floor, target) ? 1 : 0;
     }
 
     private bool TryMove(Player player, Floor floor, Position target)
     {
         if (!floor.IsWalkable(target)) return false;
-
         player.MoveTo(target);
         return true;
     }
