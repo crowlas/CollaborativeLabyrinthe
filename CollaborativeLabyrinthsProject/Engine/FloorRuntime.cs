@@ -25,16 +25,6 @@ public sealed class FloorRuntime
 
     public EventDefinition OnTurnStart => _configuration.OnTurnStart;
 
-    public InterpreterOutcome ExecuteOnMove(ClabInterpreter interpreter)
-    {
-        return interpreter.Execute(OnMove.Instructions);
-    }
-
-    public InterpreterOutcome ExecuteOnTurnStart(ClabInterpreter interpreter)
-    {
-        return interpreter.Execute(OnTurnStart.Instructions);
-    }
-
     private EventDefinition CreateDefaultEvent(int eventNumber)
     {
         var firstVisit = _visitedDefaultEvents.Add(eventNumber);
@@ -47,22 +37,31 @@ public sealed class FloorRuntime
 
     public InterpreterOutcome ExecuteAt(Floor floor, Position position, ClabInterpreter interpreter)
     {
-        if (position == floor.EntryPosition)
-            return interpreter.Execute(_configuration.Entry.Instructions);
-
-        if (position == floor.ExitPosition)
-            return interpreter.Execute(_configuration.Exit.Instructions);
-
-        var eventLocation = floor.GetEventAt(position);
-        if (eventLocation is null) return CompletedOutcome.None;
-
-        return interpreter.Execute(GetEvent(eventLocation.EventNumber).Instructions);
+        return interpreter.Execute(CreateTurnInstructions(floor, position));
     }
 
     private EventDefinition? FindEvent(int eventNumber)
     {
-        return _configuration.Events.FirstOrDefault(
-            e => e.Number == eventNumber);
+        return _configuration.Events.FirstOrDefault(e => e.Number == eventNumber);
+    }
+
+    public IReadOnlyList<IInstruction> CreateTurnInstructions(Floor floor, Position position)
+    {
+        var instructions = new List<IInstruction>();
+        instructions.AddRange(_configuration.OnTurnStart.Instructions);
+        instructions.AddRange(GetLocationInstructions(floor, position));
+        instructions.AddRange(_configuration.OnMove.Instructions);
+        return instructions;
+    }
+
+    private IReadOnlyList<IInstruction> GetLocationInstructions(Floor floor, Position position)
+    {
+        if (position == floor.EntryPosition) return _configuration.Entry.Instructions;
+        if (position == floor.ExitPosition)
+            return [.. _configuration.Exit.Instructions, new EndExplorationInstruction()];
+
+        var eventLocation = floor.GetEventAt(position);
+        return eventLocation is not null ? GetEvent(eventLocation.EventNumber).Instructions : [];
     }
 
 }

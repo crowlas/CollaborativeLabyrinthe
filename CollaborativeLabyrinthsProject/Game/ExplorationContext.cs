@@ -10,4 +10,5 @@ public sealed class ExplorationContext
     public int PendingInstructionIndex { get; set; } = 0;
     public string? RequestedInputVariable { get; set; }
     public string? MovementFeedback { get; set; }
+    public bool ExplorationEnded { get; set; }
 }

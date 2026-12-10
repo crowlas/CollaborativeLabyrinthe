@@ -71,7 +71,7 @@ internal static class EventParser
             ClabKeywords.Entry => EventNumbers.Entry,
             ClabKeywords.Exit => EventNumbers.Exit,
             ClabKeywords.OnMove => EventNumbers.OnMove,
-            ClabKeywords.OnTurnStart => EventNumbers.OnOnTurnStart,
+            ClabKeywords.OnTurnStart => EventNumbers.OnTurnStart,
             _ => int.Parse(line.Replace(ClabKeywords.Event, string.Empty))
         };
     }

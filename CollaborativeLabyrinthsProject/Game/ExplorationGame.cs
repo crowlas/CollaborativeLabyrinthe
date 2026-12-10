@@ -1,4 +1,5 @@
 using CollaborativeLabyrinthsProject.Clab.Parser;
+using CollaborativeLabyrinthsProject.Debugging;
 using CollaborativeLabyrinthsProject.Engine;
 using CollaborativeLabyrinthsProject.Generation;
 
@@ -40,8 +41,13 @@ public sealed class ExplorationGame
     {
         while (true)
         {
+            if (_context.ExplorationEnded)
+            {
+                Console.Clear();
+                ExplorationRenderer.DisplayBufferedMessages(_output);
+                break;
+            }
             Render();
-
             var command = Console.ReadLine();
             switch (_context.ViewMode)
             {
@@ -65,7 +71,6 @@ public sealed class ExplorationGame
 
     private void Render()
     {
-        _runtime.ExecuteOnTurnStart(_interpreter);
         _renderer.Render(_context.ViewMode, _floor, _player.Position,
             _registry, _output, _context.MovementFeedback);
         _context.MovementFeedback = null;
@@ -81,15 +86,6 @@ public sealed class ExplorationGame
         }
     }
 
-    private InterpreterOutcome ExecuteOnMove(Position previousPosition)
-    {
-        var outcome = _runtime.ExecuteOnMove(_interpreter);
-        _interaction.HandleOutcome(outcome);
-        if (outcome is CompletedOutcome completed && completed.MovementForbidden)
-            _player.MoveTo(previousPosition);
-        return outcome;
-    }
-
     private bool TryMove(string? command)
     {
         var previousPosition = _player.Position;
@@ -97,12 +93,11 @@ public sealed class ExplorationGame
 
         if (travelledTiles == 0) return false;
 
-        var moveOutcome = ExecuteOnMove(previousPosition);
-        if (moveOutcome is CompletedOutcome moveCompleted && moveCompleted.MovementForbidden) return false;
+        var instructions = _runtime.CreateTurnInstructions(_floor, _player.Position);
+        var outcome = _interpreter.Execute(instructions);
 
-        var outcome = _runtime.ExecuteAt(_floor, _player.Position, _interpreter);
         _interaction.HandleOutcome(outcome);
-
+        DebugLogger.Log($"AT EXIT = {_player.Position == _floor.ExitPosition}");
         switch (outcome)
         {
             case TeleportOutcome:
@@ -110,18 +105,14 @@ public sealed class ExplorationGame
                 return false;
 
             case CompletedOutcome completed:
-                if (completed.MovementForbidden) _player.MoveTo(previousPosition);
+                if (completed.MovementForbidden)
+                {
+                    _player.MoveTo(previousPosition);
+                    return false;
+                }
                 break;
         }
-
         _context.MovementFeedback = _feedbackGenerator.Generate(command, travelledTiles);
-
-        if (_player.Position == _floor.ExitPosition)
-        {
-            Console.Clear();
-            ExplorationRenderer.DisplayBufferedMessages(_output);
-            return true;
-        }
         return false;
     }
 

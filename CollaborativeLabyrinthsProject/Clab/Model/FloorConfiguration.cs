@@ -18,6 +18,6 @@ public sealed record FloorConfiguration(
             ?? new EventDefinition(EventNumbers.OnMove, []);
 
     public EventDefinition OnTurnStart =>
-        Events.SingleOrDefault(e => e.Number == EventNumbers.OnOnTurnStart)
-            ?? new EventDefinition(EventNumbers.OnOnTurnStart, []);
+        Events.SingleOrDefault(e => e.Number == EventNumbers.OnTurnStart)
+            ?? new EventDefinition(EventNumbers.OnTurnStart, []);
 }
