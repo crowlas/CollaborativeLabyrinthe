@@ -9,7 +9,19 @@ namespace CollaborativeLabyrinthsProject.Clab.Compiler;
 /// </summary>
 public sealed class ControlFlowCompiler
 {
+    private readonly string _scope;
+
     private int _nextLabelId;
+
+    public ControlFlowCompiler(string scope)
+    {
+        _scope = scope;
+    }
+
+    private string Scope(string label)
+    {
+        return $"{_scope}::{label}";
+    }
 
     public IReadOnlyList<IInstruction> Compile(IReadOnlyList<IInstruction> instructions)
     {
@@ -41,8 +53,8 @@ public sealed class ControlFlowCompiler
 
     private void CompileFor(ForInstruction forInstruction, List<IInstruction> output)
     {
-        var startLabel = $"__FOR_START_{_nextLabelId}";
-        var endLabel = $"__FOR_END_{_nextLabelId++}";
+        var startLabel = Scope($"__FOR_START_{_nextLabelId}");
+        var endLabel = Scope($"__FOR_END_{_nextLabelId++}");
         output.Add(new NumericAssignmentInstruction(forInstruction.VariableName, forInstruction.StartValue));
         output.Add(new LabelInstruction(startLabel));
         output.Add(new ConditionalGotoInstruction(new NumericCondition(
@@ -55,8 +67,8 @@ public sealed class ControlFlowCompiler
 
     private void CompileWhile(WhileInstruction whileInstruction, List<IInstruction> output)
     {
-        var startLabel = $"__WHILE_START_{_nextLabelId}";
-        var endLabel = $"__WHILE_END_{_nextLabelId++}";
+        var startLabel = Scope($"__WHILE_START_{_nextLabelId}");
+        var endLabel = Scope($"__WHILE_END_{_nextLabelId++}");
         output.Add(new LabelInstruction(startLabel));
         output.Add(new ConditionalGotoInstruction(Negate(whileInstruction.Condition), endLabel));
         output.AddRange(Compile(whileInstruction.Instructions));
@@ -66,8 +78,8 @@ public sealed class ControlFlowCompiler
 
     private void CompileIf(IfInstruction ifInstruction, List<IInstruction> output)
     {
-        var elseLabel = $"__IF_ELSE_{_nextLabelId}";
-        var endLabel = $"__IF_END_{_nextLabelId++}";
+        var elseLabel = Scope($"__IF_ELSE_{_nextLabelId}");
+        var endLabel = Scope($"__IF_END_{_nextLabelId++}");
         output.Add(new ConditionalGotoInstruction(
             Negate(ifInstruction.Condition), elseLabel));
         output.AddRange(Compile(ifInstruction.TrueInstructions));

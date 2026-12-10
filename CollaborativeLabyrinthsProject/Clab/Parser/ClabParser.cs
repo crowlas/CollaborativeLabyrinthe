@@ -164,7 +164,7 @@ public sealed class ClabParser
     private static BlockDefinition CompileBlock(BlockDefinition block,
         IReadOnlyDictionary<string, IReadOnlyList<IInstruction>> imports)
     {
-        var instructions = new ControlFlowCompiler().Compile(
+        var instructions = new ControlFlowCompiler(GetScope(block)).Compile(
             new ImportResolver(imports).Resolve(block.Instructions)).ToList();
 
         return block switch
@@ -174,4 +174,19 @@ public sealed class ClabParser
         };
     }
 
+    private static string GetScope(BlockDefinition block)
+    {
+        if (block is EventDefinition e)
+        {
+            return e.Number switch
+            {
+                EventNumbers.OnTurnStart => "ON_TURN_START",
+                EventNumbers.OnMove => "ON_MOVE",
+                EventNumbers.Entry => "ENTRY",
+                EventNumbers.Exit => "EXIT",
+                _ => $"EVENT_{e.Number}"
+            };
+        }
+        return "GLOBALS";
+    }
 }
