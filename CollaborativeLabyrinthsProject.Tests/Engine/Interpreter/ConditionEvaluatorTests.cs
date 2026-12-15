@@ -1,4 +1,5 @@
 using CollaborativeLabyrinthsProject.Clab.Model.Conditions;
+using CollaborativeLabyrinthsProject.Clab.Parser;
 using CollaborativeLabyrinthsProject.Engine;
 
 namespace CollaborativeLabyrinthsProject.Tests.Engine;
@@ -79,7 +80,7 @@ public sealed class ConditionEvaluatorTests
 
         var evaluator = new ConditionEvaluator(registry);
 
-        var condition = new NumericCondition("coins", 5);
+        var condition = new NumericCondition("coins", NumericOperator.GreaterOrEqual, 5);
 
         var result = evaluator.Evaluate(condition);
 
@@ -95,11 +96,34 @@ public sealed class ConditionEvaluatorTests
 
         var evaluator = new ConditionEvaluator(registry);
 
-        var condition = new NumericCondition("coins", 5);
+        var condition = new NumericCondition("coins", NumericOperator.GreaterOrEqual, 5);
 
         var result = evaluator.Evaluate(condition);
 
         Assert.False(result);
     }
+
+    [Theory]
+    [InlineData("coins >= 5", 5, true)]
+    [InlineData("coins <= 5", 5, true)]
+    [InlineData("coins > 5", 5, false)]
+    [InlineData("coins < 5", 5, false)]
+
+    [InlineData("coins > 5", 10, true)]
+    [InlineData("coins < 5", 2, true)]
+
+    [InlineData("coins <= 5", 10, false)]
+    [InlineData("coins >= 5", 2, false)]
+    public void Should_Evaluate_Parsed_Numeric_Conditions(string expression, int coins, bool expectedResult)
+    {
+        var registry = new FlagRegistry();
+        registry.Set("coins", coins);
+
+        var evaluator = new ConditionEvaluator(registry);
+        var condition = ConditionParser.Parse(expression);
+
+        Assert.Equal(expectedResult, evaluator.Evaluate(condition));
+    }
+
 
 }

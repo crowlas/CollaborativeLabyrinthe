@@ -19,7 +19,7 @@ public sealed class ConditionEvaluator
                 _registry.GetBool(flag.FlagName),
 
             NumericCondition numeric =>
-                _registry.GetInt(numeric.FlagName) >= numeric.Value,
+                numeric.Evaluate(_registry),
 
             NotCondition not =>
                 !Evaluate(not.InnerCondition),

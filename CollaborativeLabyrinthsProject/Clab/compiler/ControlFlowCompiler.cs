@@ -57,8 +57,8 @@ public sealed class ControlFlowCompiler
         var endLabel = Scope($"__FOR_END_{_nextLabelId++}");
         output.Add(new NumericAssignmentInstruction(forInstruction.VariableName, forInstruction.StartValue));
         output.Add(new LabelInstruction(startLabel));
-        output.Add(new ConditionalGotoInstruction(new NumericCondition(
-            forInstruction.VariableName, forInstruction.EndValue + 1), endLabel));
+        output.Add(new ConditionalGotoInstruction(new NumericCondition(forInstruction.VariableName,
+            NumericOperator.GreaterOrEqual, forInstruction.EndValue + 1), endLabel));
         output.AddRange(Compile(forInstruction.Instructions));
         output.Add(new NumericDeltaInstruction(forInstruction.VariableName, 1));
         output.Add(new GotoInstruction(startLabel));

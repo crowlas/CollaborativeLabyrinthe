@@ -56,7 +56,7 @@ public sealed class ImportNamespaceRewriter
                 new TextCondition(Prefix(nameSpace, text.FlagName), text.ExpectedValue),
 
             NumericCondition numeric =>
-                new NumericCondition(Prefix(nameSpace, numeric.FlagName), numeric.Value),
+                new NumericCondition(Prefix(nameSpace, numeric.FlagName), numeric.Operator, numeric.Value),
 
             EmptyCondition empty =>
                 new EmptyCondition(Prefix(nameSpace, empty.VariableName)),

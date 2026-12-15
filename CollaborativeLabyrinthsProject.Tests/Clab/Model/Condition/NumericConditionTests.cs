@@ -5,51 +5,39 @@ namespace CollaborativeLabyrinthsProject.Tests.Clab.Model.Conditions;
 
 public sealed class NumericConditionTests
 {
-    [Fact]
-    public void Should_Be_True_When_Value_Is_Greater()
+    [Theory]
+    [InlineData(10, NumericOperator.GreaterOrEqual, 5, true)]
+    [InlineData(5, NumericOperator.GreaterOrEqual, 5, true)]
+    [InlineData(2, NumericOperator.GreaterOrEqual, 5, false)]
+
+    [InlineData(10, NumericOperator.LessOrEqual, 5, false)]
+    [InlineData(5, NumericOperator.LessOrEqual, 5, true)]
+    [InlineData(2, NumericOperator.LessOrEqual, 5, true)]
+
+    [InlineData(10, NumericOperator.Greater, 5, true)]
+    [InlineData(5, NumericOperator.Greater, 5, false)]
+    [InlineData(2, NumericOperator.Greater, 5, false)]
+
+    [InlineData(10, NumericOperator.Less, 5, false)]
+    [InlineData(5, NumericOperator.Less, 5, false)]
+    [InlineData(2, NumericOperator.Less, 5, true)]
+    public void Should_Evaluate_Numeric_Condition(
+        int currentValue,
+        NumericOperator numericOperator,
+        int expectedValue,
+        bool expectedResult)
     {
         var registry = new FlagRegistry();
 
-        registry.Set("coins", 10);
+        registry.Set("coins", currentValue);
 
-        var condition =
-            new NumericCondition(
-                "coins",
-                5);
+        var condition = new NumericCondition(
+            "coins",
+            numericOperator,
+            expectedValue);
 
-        Assert.True(
-            condition.Evaluate(registry));
-    }
-
-    [Fact]
-    public void Should_Be_True_When_Value_Is_Equal()
-    {
-        var registry = new FlagRegistry();
-
-        registry.Set("coins", 5);
-
-        var condition =
-            new NumericCondition(
-                "coins",
-                5);
-
-        Assert.True(
-            condition.Evaluate(registry));
-    }
-
-    [Fact]
-    public void Should_Be_False_When_Value_Is_Smaller()
-    {
-        var registry = new FlagRegistry();
-
-        registry.Set("coins", 2);
-
-        var condition =
-            new NumericCondition(
-                "coins",
-                5);
-
-        Assert.False(
+        Assert.Equal(
+            expectedResult,
             condition.Evaluate(registry));
     }
 }

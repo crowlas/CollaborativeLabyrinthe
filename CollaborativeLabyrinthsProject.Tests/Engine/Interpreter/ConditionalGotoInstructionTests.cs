@@ -71,7 +71,7 @@ public sealed class ConditionalGotoInstructionTests
         var interpreter = new ClabInterpreter(registry, output);
         interpreter.Execute(
         [
-            new ConditionalGotoInstruction(new NumericCondition("coins",5), "SUCCESS"),
+            new ConditionalGotoInstruction(new NumericCondition("coins", NumericOperator.GreaterOrEqual, 5), "SUCCESS"),
             new FlagAssignmentInstruction("failed", true),
             new LabelInstruction("SUCCESS")
         ]);

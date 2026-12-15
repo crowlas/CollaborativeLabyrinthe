@@ -1,6 +1,7 @@
 using CollaborativeLabyrinthsProject.Clab.Language;
 using CollaborativeLabyrinthsProject.Clab.Model;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
+using CollaborativeLabyrinthsProject.Debugging;
 using CollaborativeLabyrinthsProject.Game;
 
 namespace CollaborativeLabyrinthsProject.Engine;
@@ -51,6 +52,10 @@ public sealed class FloorRuntime
         instructions.AddRange(_configuration.OnTurnStart.Instructions);
         instructions.AddRange(GetLocationInstructions(floor, position));
         instructions.AddRange(_configuration.OnMove.Instructions);
+        foreach (var instruction in instructions)
+        {
+            DebugLogger.Log(instruction.ToString());
+        }
         return instructions;
     }
 

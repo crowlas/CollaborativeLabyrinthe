@@ -7,7 +7,7 @@ public sealed class IfCompilerTests
     [Fact]
     public void Should_Create_Conditional_Goto()
     {
-        var result = new ControlFlowCompiler().Compile(
+        var result = new ControlFlowCompiler("test").Compile(
             [new IfInstruction(new FlagCondition("has_key"), [], [])]);
         Assert.Contains(result, i => i is ConditionalGotoInstruction);
     }
@@ -15,7 +15,7 @@ public sealed class IfCompilerTests
     [Fact]
     public void Should_Create_End_Label()
     {
-        var result = new ControlFlowCompiler().Compile(
+        var result = new ControlFlowCompiler("test").Compile(
             [new IfInstruction(new FlagCondition("has_key"), [], [])]);
         Assert.Contains(result, i => i is LabelInstruction);
     }
