@@ -1,0 +1,63 @@
+// trouver de l'argent 
+argent = 0
+
+ON_TURN_START
+// affiche l'argent
+pièces d'or : $argent
+
+ENTRY
+// le héros arrive
+
+Vous être pauvre et c'est votre dernière chance de rembourser votre loyer. 
+Atteignez la sortie avec le pactole.
+
+
+EVENT 1 
+// le héros trouve de l'argent
+
+IF EMPTY dejaPasse
+
+// il n'est pas possible de ramasser plusieurs fois la pièce.
+Vous ramassez une pièce d'or.
+argent += 1
+
+ELSE
+
+Il n'y a plus rien ici.
+
+END_IF
+
+dejaPasse = true
+
+EVENT 2
+// trouver de l'argent 
+
+IF EMPTY dejaPasse2
+
+// il n'est pas possible de ramasser plusieurs fois la pièce.
+Vous ramassez une pièce d'or.
+argent += 1
+
+ELSE
+
+Il n'y a plus rien ici.
+
+END_IF
+
+dejaPasse2 = true
+
+EXIT
+// le héros a gagner, sauf s'il ne veut pas
+
+IF argent < 3
+
+// le jeu continue
+Il vous manque des pièces.
+FORBID_MOVE
+
+ELSE
+
+Bien joué ! Vous avez remporté $argent pièce(s) d'or.
+// fin du jeu
+
+END_IF
