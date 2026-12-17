@@ -104,13 +104,9 @@ public sealed class ExplorationGame
             case InputRequestOutcome:
                 return false;
 
-            case CompletedOutcome completed:
-                if (completed.MovementForbidden)
-                {
-                    _player.MoveTo(previousPosition);
-                    return false;
-                }
-                break;
+            case ForbidMoveOutcome:
+                _player.MoveTo(previousPosition);
+                return false;
         }
         _context.MovementFeedback = _feedbackGenerator.Generate(command, travelledTiles);
         return false;

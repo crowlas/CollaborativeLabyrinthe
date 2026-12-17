@@ -53,8 +53,7 @@ public sealed class ClabInterpreterTests
     {
         var (_, _, interpreter) = CreateInterpreter();
         var result = interpreter.Execute([new ForbidMoveInstruction()]);
-        var completed = Assert.IsType<CompletedOutcome>(result);
-        Assert.True(completed.MovementForbidden);
+        Assert.IsType<ForbidMoveOutcome>(result);
     }
 
     [Fact]
@@ -96,5 +95,39 @@ public sealed class ClabInterpreterTests
             [], [new FlagAssignmentInstruction("too_poor", true)])
         ]));
         Assert.True(registry.GetBool("too_poor"));
+    }
+
+    [Fact]
+    public void Should_End_Exploration_Immediately()
+    {
+        var (registry, output, interpreter) = CreateInterpreter();
+        var outcome = interpreter.Execute(
+        [
+        new DisplayTextInstruction("Game Over."),
+        new EndExplorationInstruction(),
+        new DisplayTextInstruction("Should not appear")
+        ]);
+
+        Assert.IsType<EndExplorationOutcome>(outcome);
+        Assert.Contains("Game Over.", output.Messages);
+        Assert.DoesNotContain("Should not appear", output.Messages);
+    }
+
+    [Fact]
+    public void Should_Stop_Execution_When_Movement_Is_Forbidden()
+    {
+        var (registry, output, interpreter) = CreateInterpreter();
+
+        var outcome = interpreter.Execute(
+        [
+        new DisplayTextInstruction("Movement forbidden"),
+        new ForbidMoveInstruction(),
+        new DisplayTextInstruction("Should not appear"),
+        new EndExplorationInstruction()
+        ]);
+
+        Assert.IsType<ForbidMoveOutcome>(outcome);
+        Assert.Contains("Movement forbidden", output.Messages);
+        Assert.DoesNotContain("Should not appear", output.Messages);
     }
 }

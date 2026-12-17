@@ -39,8 +39,12 @@ public sealed class InteractionStateMachine
                 _context.ViewMode = ViewMode.Input;
                 return;
 
-            case CompletedOutcome completed:
-                if (completed.ExplorationEnded) _context.ExplorationEnded = true;
+            case EndExplorationOutcome:
+                _context.ExplorationEnded = true;
+                return;
+
+            case ForbidMoveOutcome:
+            case ExecutionCompletedOutcome:
                 return;
 
             default:

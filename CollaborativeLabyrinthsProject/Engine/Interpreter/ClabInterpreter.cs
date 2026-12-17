@@ -18,9 +18,6 @@ public sealed class ClabInterpreter
 
     public InterpreterOutcome Execute(IReadOnlyList<IInstruction> instructions, int startIndex = 0)
     {
-        var movementForbidden = false;
-        var explorationEnded = false;
-
         for (var index = startIndex; index < instructions.Count; index++)
         {
             DebugLogger.Log($"EXECUTE startIndex={startIndex}");
@@ -63,12 +60,10 @@ public sealed class ClabInterpreter
 
                 //// EXPLORATION INSTRUCTION
                 case ForbidMoveInstruction:
-                    movementForbidden = true;
-                    break;
+                    return new ForbidMoveOutcome();
 
                 case EndExplorationInstruction:
-                    explorationEnded = true;
-                    break;
+                    return new EndExplorationOutcome();
 
                 case TeleportInstruction teleport:
                     return new TeleportOutcome(teleport.Destination);
@@ -83,18 +78,14 @@ public sealed class ClabInterpreter
                     break;
             }
         }
-        return new CompletedOutcome(movementForbidden, explorationEnded);
+        return new ExecutionCompletedOutcome();
     }
 
     private static int FindLabelIndex(IReadOnlyList<IInstruction> instructions, string label)
     {
         DebugLogger.Log($"Searching '{label}' in {instructions.Count} instructions");
         for (var i = 0; i < instructions.Count; i++)
-            if (instructions[i] is LabelInstruction lbl && lbl.Name == label)
-            {
-
-                return i;
-            }
+            if (instructions[i] is LabelInstruction lbl && lbl.Name == label) return i;
         throw new InvalidOperationException($"Label '{label}' was not found.");
     }
 

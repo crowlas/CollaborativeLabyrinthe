@@ -8,6 +8,7 @@ internal static class InstructionParser
     public static IInstruction Parse(string line)
     {
         if (line == ClabKeywords.ForbidMove) return new ForbidMoveInstruction();
+        if (line == ClabKeywords.EndExploration) return new EndExplorationInstruction();
 
         if (line.StartsWith("//") || line.StartsWith("#")) return new CommentInstruction(line);
 

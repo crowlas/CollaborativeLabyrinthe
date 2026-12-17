@@ -11,8 +11,7 @@ public sealed class ExplorationGameOnMoveTests
         var registry = new FlagRegistry();
         var interpreter = new ClabInterpreter(registry, new FakeTextOutput());
         var moveOutcome = interpreter.Execute([new ForbidMoveInstruction()]);
-        var completed = Assert.IsType<CompletedOutcome>(moveOutcome);
-        Assert.True(completed.MovementForbidden);
+        Assert.IsType<ForbidMoveOutcome>(moveOutcome);
     }
 
 }
