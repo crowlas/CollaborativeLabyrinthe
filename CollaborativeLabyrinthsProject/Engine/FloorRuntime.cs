@@ -52,10 +52,6 @@ public sealed class FloorRuntime
         instructions.AddRange(_configuration.OnTurnStart.Instructions);
         instructions.AddRange(GetLocationInstructions(floor, position));
         instructions.AddRange(_configuration.OnMove.Instructions);
-        foreach (var instruction in instructions)
-        {
-            DebugLogger.Log(instruction.ToString());
-        }
         return instructions;
     }
 

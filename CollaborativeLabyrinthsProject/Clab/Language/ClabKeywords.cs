@@ -14,6 +14,7 @@ public static class ClabKeywords
     public const string EndIf = "END_IF";
 
     public const string ForbidMove = "FORBID_MOVE";
+    public const string EndExploration = "END_EXPLORATION";
     public const string Teleport = "TELEPORT ";
 
     public const string Not = "NOT ";

@@ -1,0 +1,33 @@
+You have 5 steps to exit the labyrith. Good luck !
+steps_left = 5
+
+ON_TURN_START
+
+Remaining steps : $steps_left 
+
+ON_MOVE
+
+steps_left -= 1
+
+IF NOT steps_left >= 1
+
+Game Over.
+
+END_EXPLORATION
+
+END_IF
+
+EVENT 1
+
+IF EMPTY first_visit
+
+You found a place to rest a bit. You recover 5 steps.
+steps_left += 5
+first_visit = false
+
+ELSE
+
+Your rested here previously. You can't rest here anymore.
+
+END_IF
+
