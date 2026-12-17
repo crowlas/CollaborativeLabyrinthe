@@ -67,6 +67,11 @@ The engine generates the labyrinth.
 Creators define the experiences.
 Players explore the result.
 
-## Project Status
+## License
 
-Early concept and prototype phase.
+Collaborative Labyrinths is open-source software licensed under the
+[MIT License](LICENSE).
+
+You are free to use, modify, distribute, and build commercial projects
+based on this software, provided the original copyright and license
+notices are preserved.
