@@ -83,5 +83,4 @@ The objective is to provide a functional exploration experience while keeping fl
 
 Creators focus on defining events and progression rather than descriptions for every traversable tile.
 
-Future development may allow creators to customize exploration text, biome
-themes, or shared templates.
+Future development may add shared exploration templates.

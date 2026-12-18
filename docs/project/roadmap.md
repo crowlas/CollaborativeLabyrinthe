@@ -11,8 +11,6 @@
 
 ## Next capabilities
 
-- Creator-defined exploration text
-- Personalization of default text for localization and themes
 - Library method import
 
 ## Adventure expansion
