@@ -70,7 +70,7 @@ Reason:
 Potential uses have been identified
 (localisation, text reuse, UI targeting).
 
-However, no current V1 requirement justifies their introduction.
+However, no current requirement justifies their introduction.
 
 Text identifiers will be reconsidered when a concrete use case emerges.
 
@@ -149,6 +149,10 @@ They do not support floor-level `ENTRY`, `EVENT`, or `EXIT` blocks.
 the imported filename without its directory or `.clab` extension.
 
 Recursive calls and `CALL`/`RETURN` return values are not supported.
+
+Future versions will improve import and call support to provide method-style
+imports. This should allow reusable named methods while preserving clear
+namespaces and avoiding the current flat-library behavior.
 
 Reason:
 

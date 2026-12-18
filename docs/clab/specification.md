@@ -285,9 +285,9 @@ ELSE
 
 ---
 
-## Version 1 Philosophy
+## Current Philosophy
 
-Version 1 intentionally contains very few concepts:
+CLAB currently contains a deliberately small set of concepts:
 
 - ENTRY
 - EVENT

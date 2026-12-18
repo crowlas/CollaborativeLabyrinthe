@@ -1,8 +1,8 @@
-# Collaborative Labyrinthe - Language V1
+# Collaborative Labyrinthe - CLAB Language
 
 ## Philosophy
 
-The first version of Collaborative Labyrinthe intentionally contains very few concepts.
+CLAB intentionally starts with a small set of concepts.
 
 The engine only understands:
 

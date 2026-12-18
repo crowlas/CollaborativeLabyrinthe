@@ -1,6 +1,6 @@
 # Roadmap
 
-## Version 1
+## Current capabilities
 
 - Procedural labyrinth generation
 - Text exploration
@@ -9,13 +9,17 @@
 - Conditions
 - FORBID_MOVE
 
-## Version 2
+## Next capabilities
 
 - Creator-defined exploration text
-- Event templates
-- Player choice
+- Library method import
 
-## Version 3
+## Adventure expansion
+
+- Linked mazes
+- Moving events
+
+## Community direction
 
 - Community marketplace
 - Floor publishing

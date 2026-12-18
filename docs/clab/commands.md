@@ -117,3 +117,6 @@ name. For example, `LIB_2::counter` refers to `counter` inside `LIB_2.clab`.
 
 Currently, `CALL` expands the imported instructions at the call position.
 Recursive calls and `CALL`/`RETURN` return values are not implemented.
+
+Import and call support will be redesigned in a future version to support
+method imports with named reusable methods.

@@ -24,14 +24,6 @@ Responsibilities:
 
 - Store current position
 
-Version 1 intentionally keeps the player minimal.
-
-The player has:
-
-- no inventory
-- no statistics
-- no health
-
 All progression is handled through flags.
 
 ---

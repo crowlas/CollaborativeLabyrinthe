@@ -26,9 +26,9 @@ Each floor is generated independently.
 
 ---
 
-## Version 1
+## Current support
 
-Version 1 supports loading and playing a single floor.
+The current engine loads and plays a single floor.
 
 Example:
 
@@ -42,13 +42,13 @@ or
 floor1.clab
 ```
 
-The concept of an adventure already exists, but transitions between floors are not yet implemented.
+Floor-to-floor transitions are not implemented yet.
 
 ---
 
-## Future Versions
+## Planned adventure support
 
-Future versions may support:
+The planned adventure support includes:
 
 - Floor transitions
 - Campaign progression
@@ -56,5 +56,4 @@ Future versions may support:
 - Adventure packaging
 - Adventure publishing
 
-These features are intentionally out of scope for Version 1.
-```
+These features require linking CLAB files into a larger adventure structure.

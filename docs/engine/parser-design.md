@@ -147,7 +147,7 @@ Every executable element becomes an instruction.
 Instruction
 ```
 
-Version 1 supports:
+The current implementation supports:
 
 ```text
 DisplayTextInstruction

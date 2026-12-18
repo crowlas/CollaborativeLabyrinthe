@@ -24,8 +24,8 @@ dotnet run --project .\CollaborativeLabyrinthsProject\CollaborativeLabyrinthsPro
 A `.clab` floor contains `ENTRY`, numbered `EVENT` blocks, and `EXIT` blocks.
 The engine generates the labyrinth and executes matching event instructions.
 
-See the [CLAB command reference](docs/commands.md) for the complete language
-and the [developer guide](docs/clab-developer-guide.md) for authoring guidance.
+See the [CLAB command reference](docs/clab/commands.md) for the complete language
+and the [developer guide](docs/clab/developer-guide.md) for authoring guidance.
 
 ## Explore
 
@@ -44,11 +44,12 @@ dotnet test .\CollaborativeLabyrinthsProject.sln
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [CLAB command reference](docs/commands.md)
-- [CLAB language specification](docs/clab-specification.md)
-- [Player controls](docs/player-controls.md)
-- [Technical decisions](docs/technical-decisions.md)
+- [Documentation index](docs/index.md)
+- [Architecture](docs/engine/architecture.md)
+- [CLAB command reference](docs/clab/commands.md)
+- [CLAB language specification](docs/clab/specification.md)
+- [Player controls](docs/engine/player-controls.md)
+- [Technical decisions](docs/project/technical-decisions.md)
 
 ## License
 
