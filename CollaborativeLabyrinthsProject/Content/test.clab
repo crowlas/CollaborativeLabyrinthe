@@ -1,15 +1,75 @@
-IMPORT Test/Import/LIB_2.clab
+// trouver de l'argent 
+argent = 0
 
-ENTRY
+TEXT
+ENTRY = Vous êtes pauvre et c'est votre dernière chance de rembourser votre loyer.
+EXIT = Vous atteignez la sortie.
+PASSAGES = Chemins disponibles :
+PRESS_ENTER_TO_RETURN = Appuyez sur ENTREE pour revenir.
+CANNOT_MOVE = Ce passage est bloqué.
+NORTH = Vous avancez vers le nord.
+SOUTH = Vous descendez vers le sud.
+EAST = Vous partez vers l'est.
+WEST = Vous partez vers l'ouest.
+NORTH_LABEL = Nord (n)
+SOUTH_LABEL = Sud (s)
+EAST_LABEL = Est (e)
+WEST_LABEL = Ouest (w)
+FIRST_VISIT = Vous découvrez la chambre {eventNumber}.
+REVISIT = La chambre {eventNumber} vous semble familière.
 
-CALL LIB_2
+ON_TURN_START
+// affiche l'argent
+pièces d'or : $argent
 
-IF EMPTY LIB_2::fileCalledSucessfully
 
-Call failed.
+
+EVENT 1 
+// le héros trouve de l'argent
+
+IF EMPTY dejaPasse
+
+// il n'est pas possible de ramasser plusieurs fois la pièce.
+Vous ramassez une pièce d'or.
+argent += 1
 
 ELSE
 
-Call finished sucessfully.
+Il n'y a plus rien ici.
+
+END_IF
+
+dejaPasse = true
+
+EVENT 2
+// trouver de l'argent 
+
+IF EMPTY dejaPasse2
+
+// il n'est pas possible de ramasser plusieurs fois la pièce.
+Vous ramassez une pièce d'or.
+argent += 1
+
+ELSE
+
+Il n'y a plus rien ici.
+
+END_IF
+
+dejaPasse2 = true
+
+EXIT
+// le héros a gagner, sauf s'il ne veut pas
+
+IF argent < 2
+
+// le jeu continue
+Il vous manque des pièces.
+FORBID_MOVE
+
+ELSE
+
+Bien joué ! Vous avez remporté $argent pièce(s) d'or.
+// fin du jeu
 
 END_IF
