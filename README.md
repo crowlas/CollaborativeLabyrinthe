@@ -1,77 +1,56 @@
 # Collaborative Labyrinths
 
-Collaborative Labyrinths is a game engine for creating procedural text-based adventures.
+Collaborative Labyrinths is a .NET console game engine for generating and
+exploring procedural text-based labyrinths. Creators describe entry, exit,
+and event behavior in `.clab` files.
 
-Instead of building every room by hand, creators define reusable events using a simple scripting language. The engine generates labyrinths automatically and populates them with those events.
+## Run
 
-Launch command : dotnet run -c Release
+From the repository root:
 
-## Vision
+```powershell
+dotnet run --project .\CollaborativeLabyrinthsProject\CollaborativeLabyrinthsProject.csproj
+```
 
-Create an accessible platform where anyone can design exploration experiences without programming knowledge.
+The application lists the `.clab` files found in `Content/`. To start a floor
+directly, pass its filename or filename without the extension:
 
-A creator writes events.
+```powershell
+dotnet run --project .\CollaborativeLabyrinthsProject\CollaborativeLabyrinthsProject.csproj -- test
+```
 
-The engine builds the labyrinth.
+## Create a floor
 
-Every playthrough becomes unique.
+A `.clab` floor contains `ENTRY`, numbered `EVENT` blocks, and `EXIT` blocks.
+The engine generates the labyrinth and executes matching event instructions.
 
-## Core Concepts
+See the [CLAB command reference](docs/commands.md) for the complete language
+and the [developer guide](docs/clab-developer-guide.md) for authoring guidance.
 
-### Procedural Labyrinths
+## Explore
 
-Each floor is generated automatically.
+- `n`, `s`, `e`, `w`: move
+- `map`: display the generated map in a Debug build
+- `flags`: display the current flag values
 
-A guaranteed path always exists between the entry and the exit.
+All `.clab` adventures shipped with the project are under
+`CollaborativeLabyrinthsProject/Content/`.
 
-Additional paths may emerge naturally from the maze generation.
+## Test
 
-### Event-Driven Exploration
+```powershell
+dotnet test .\CollaborativeLabyrinthsProject.sln
+```
 
-Events define what happens during exploration.
+## Documentation
 
-Examples:
-
-- Discover treasure
-- Fight monsters
-- Solve puzzles
-- Trigger story scenes
-- Find keys and unlock doors
-
-### Accessible Scripting
-
-The project aims to provide a human-readable language that allows non-programmers to create content.
-
-## Design Principles
-
-### Accessible Creation
-
-Creating content should be possible without programming knowledge.
-
-### Emergent Exploration
-
-The labyrinth is different every time.
-The experience emerges from the combination of procedural generation and creator-defined events.
-
-### Reusable Content
-
-Events should be reusable across multiple floors and configurations.
-
-### Collaborative Creativity
-
-Anyone can contribute events, encounters, stories, puzzles, or mechanics that can be combined with the work of others.
-
-### Separation of Roles
-
-The engine generates the labyrinth.
-Creators define the experiences.
-Players explore the result.
+- [Architecture](docs/architecture.md)
+- [CLAB command reference](docs/commands.md)
+- [CLAB language specification](docs/clab-specification.md)
+- [Player controls](docs/player-controls.md)
+- [Technical decisions](docs/technical-decisions.md)
 
 ## License
 
 Collaborative Labyrinths is open-source software licensed under the
 [MIT License](LICENSE).
-
-You are free to use, modify, distribute, and build commercial projects
-based on this software, provided the original copyright and license
-notices are preserved.

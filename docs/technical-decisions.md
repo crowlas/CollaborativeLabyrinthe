@@ -1,5 +1,9 @@
 # Technical Decisions
 
+This file records general implementation decisions. Individual records are
+kept in chronological order and describe the behavior that documentation and
+tests should reflect.
+
 ## TD-001 - Configuration Format
 
 Floor files use the `.clab` extension.
@@ -100,4 +104,54 @@ Keeps the generation algorithm simple and avoids introducing
 special-case rules for specific event types.
 
 ---
+
+## TD-008 - Variable Visibility
+
+Status:
+Accepted for the current version
+
+Boolean, numeric, and text variables are stored in a shared flag registry.
+The `flags` command displays the variables that have been assigned or read
+from player input during the current run.
+
+Decision:
+
+The generic flag registry is exposed for debugging and development in the
+current version.
+
+Future versions should replace this generic view with creator-defined player
+mechanics and presentation.
+
+Reason:
+
+Raw variable names are useful while developing CLAB adventures, but they are
+not intended to remain the final player-facing representation of inventory,
+statistics, objectives, or other game concepts.
+
+---
+
+## TD-009 - Import and Call
+
+Status:
+Accepted for the current version
+
+Problem:
+
+Creators need reusable sets of CLAB instructions without duplicating them
+across adventures.
+
+Decision:
+
+Imported files are flat instruction libraries resolved relative to `Content/`.
+They do not support floor-level `ENTRY`, `EVENT`, or `EXIT` blocks.
+
+`CALL` expands the instructions of an imported file. The library namespace is
+the imported filename without its directory or `.clab` extension.
+
+Recursive calls and `CALL`/`RETURN` return values are not supported.
+
+Reason:
+
+Instruction expansion provides reusable behavior while keeping the current
+parser and interpreter implementation simple.
 
