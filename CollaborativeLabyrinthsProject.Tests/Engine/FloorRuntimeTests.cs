@@ -40,6 +40,31 @@ public sealed class FloorRuntimeTests
         Assert.Same(eventDefinition, result);
     }
 
+    [Fact]
+    public void Should_Use_Custom_Text_For_Default_Event_Visits()
+    {
+        var configuration = new FloorConfiguration(
+            new BlockDefinition([]),
+            [
+                new EventDefinition(EventNumbers.Entry, []),
+                new EventDefinition(EventNumbers.Exit, [])
+            ],
+            new TextConfiguration(new Dictionary<string, string>
+            {
+                ["FIRST_VISIT"] = "First time in {eventNumber}",
+                ["REVISIT"] = "Back in {eventNumber}"
+            }));
+        var runtime = new FloorRuntime(configuration);
+
+        var firstVisit = Assert.IsType<DisplayTextInstruction>(
+            runtime.GetEvent(42).Instructions.Single());
+        var revisit = Assert.IsType<DisplayTextInstruction>(
+            runtime.GetEvent(42).Instructions.Single());
+
+        Assert.Equal("First time in 42", firstVisit.Text);
+        Assert.Equal("Back in 42", revisit.Text);
+    }
+
     private static FloorRuntime CreateRuntime(params EventDefinition[] events)
     {
         var configuration = new FloorConfiguration(

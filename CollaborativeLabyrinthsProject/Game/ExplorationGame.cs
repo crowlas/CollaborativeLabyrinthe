@@ -19,7 +19,7 @@ public sealed class ExplorationGame
     private readonly BufferedTextOutput _output = new();
     private readonly ExplorationRenderer _renderer = new();
 
-    private readonly ExplorationTextGenerator _feedbackGenerator = new();
+    private readonly ExplorationTextGenerator _feedbackGenerator;
     private readonly MovementService _movementService = new();
 
     public ExplorationGame(String filename)
@@ -27,6 +27,8 @@ public sealed class ExplorationGame
         var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Content", filename));
         var configuration = ClabParser.Parse(source);
         _runtime = new FloorRuntime(configuration);
+        _renderer.SetTextConfiguration(configuration.Text);
+        _feedbackGenerator = new ExplorationTextGenerator(configuration.Text);
         _floor = new MazeGenerator().Generate(configuration.EventCount);
         _player = new Player(_floor.EntryPosition);
         _interpreter = new ClabInterpreter(_registry, _output);

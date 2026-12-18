@@ -29,10 +29,17 @@ public sealed class FloorRuntime
     private EventDefinition CreateDefaultEvent(int eventNumber)
     {
         var firstVisit = _visitedDefaultEvents.Add(eventNumber);
+        var replacements = new Dictionary<string, string>
+        {
+            ["eventNumber"] = eventNumber.ToString()
+        };
         return new EventDefinition(eventNumber,
             [
                 new DisplayTextInstruction(firstVisit ?
-                    ClabDefaultsTexts.FirstVisit(eventNumber) : ClabDefaultsTexts.Revisit(eventNumber))
+                    _configuration.Text.Format("FIRST_VISIT",
+                        ClabDefaultsTexts.FirstVisit(eventNumber), replacements)
+                    : _configuration.Text.Format("REVISIT",
+                        ClabDefaultsTexts.Revisit(eventNumber), replacements))
             ]);
     }
 

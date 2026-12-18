@@ -2,6 +2,11 @@ namespace CollaborativeLabyrinthsProject.Clab.Language;
 
 public static class ClabSyntax
 {
+    public static bool IsText(string line)
+    {
+        return line == ClabKeywords.Text;
+    }
+
     public static bool IsEntry(string line)
     {
         return line == ClabKeywords.Entry;

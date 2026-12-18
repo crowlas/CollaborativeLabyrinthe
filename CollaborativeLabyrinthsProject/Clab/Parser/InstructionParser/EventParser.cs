@@ -28,18 +28,19 @@ internal static class EventParser
     /// a default implementation is injected using the default texts
     /// from <see cref="ClabDefaults"/>.
     /// </summary>
-    public static void AddMissingDefaults(List<EventDefinition> events)
+    public static void AddMissingDefaults(
+        List<EventDefinition> events, TextConfiguration text)
     {
         if (!events.Any(e => e.Number == EventNumbers.Entry))
         {
             events.Add(new EventDefinition(EventNumbers.Entry,
-                [new DisplayTextInstruction(ClabDefaultsTexts.EntryText)]));
+                [new DisplayTextInstruction(text.Get("ENTRY", ClabDefaultsTexts.EntryText))]));
         }
 
         if (!events.Any(e => e.Number == EventNumbers.Exit))
         {
             events.Add(new EventDefinition(EventNumbers.Exit,
-                [new DisplayTextInstruction(ClabDefaultsTexts.ExitText)]));
+                [new DisplayTextInstruction(text.Get("EXIT", ClabDefaultsTexts.ExitText))]));
         }
     }
 

@@ -98,6 +98,33 @@ Numeric conditions support `==`, `>=`, `<=`, `>`, and `<`.
 Plain text lines that are not recognized as instructions are displayed to the
 player.
 
+## Default text personalization
+
+A `TEXT` block replaces engine-generated interface and event text. Keys that
+are not defined keep their engine defaults.
+
+```text
+TEXT
+ENTRY = Welcome to the crypt
+EXIT = The crypt is behind you
+PASSAGES = Tunnels
+PRESS_ENTER_TO_RETURN = Press a key
+CANNOT_MOVE = The path is blocked
+NORTH = You advance into the darkness
+SOUTH = You descend deeper
+EAST = You turn east
+WEST = You turn west
+NORTH_LABEL = North tunnel
+SOUTH_LABEL = South tunnel
+EAST_LABEL = East tunnel
+WEST_LABEL = West tunnel
+FIRST_VISIT = You discover room {eventNumber}
+REVISIT = Room {eventNumber} is familiar
+```
+
+Values may be quoted or unquoted. The parser currently supports the
+`{eventNumber}` placeholder in `FIRST_VISIT` and `REVISIT`.
+
 ## Imports and calls
 
 An imported file is a flat instruction library. It does not contain `ENTRY`,

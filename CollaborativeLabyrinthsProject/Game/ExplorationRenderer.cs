@@ -1,11 +1,19 @@
 using CollaborativeLabyrinthsProject.Clab.Language;
 using CollaborativeLabyrinthsProject.Debugging;
 using CollaborativeLabyrinthsProject.Engine;
+using CollaborativeLabyrinthsProject.Clab.Model;
 
 namespace CollaborativeLabyrinthsProject.Game;
 
 public sealed class ExplorationRenderer
 {
+    private TextConfiguration _text = new();
+
+    public void SetTextConfiguration(TextConfiguration text)
+    {
+        _text = text;
+    }
+
     public void Render(ViewMode viewMode, Floor floor, Position playerPosition,
         FlagRegistry registry, BufferedTextOutput output, string? movementFeedback)
     {
@@ -68,9 +76,9 @@ public sealed class ExplorationRenderer
 
     private void RenderPassages(Floor floor, Position playerPosition)
     {
-        Console.WriteLine(ClabDefaultsTexts.Passages);
+        Console.WriteLine(_text.Get("PASSAGES", ClabDefaultsTexts.Passages));
         foreach (var direction in new DirectionService().GetAvailableDirections(floor, playerPosition))
-            Console.WriteLine($"- {direction}");
+            Console.WriteLine($"- {_text.GetDirectionLabel(direction)}");
     }
 
     private void RenderMap(Floor floor, Position playerPosition)
@@ -87,10 +95,11 @@ public sealed class ExplorationRenderer
         PressToReturn();
     }
 
-    private static void PressToReturn()
+    private void PressToReturn()
     {
         Console.WriteLine();
-        Console.WriteLine(ClabDefaultsTexts.PressEnterToReturn);
+        Console.WriteLine(_text.Get("PRESS_ENTER_TO_RETURN",
+            ClabDefaultsTexts.PressEnterToReturn));
         Console.WriteLine();
         Console.Write("> ");
     }

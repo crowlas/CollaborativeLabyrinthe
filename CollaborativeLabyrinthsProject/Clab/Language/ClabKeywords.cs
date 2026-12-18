@@ -2,6 +2,8 @@ namespace CollaborativeLabyrinthsProject.Clab.Language;
 
 public static class ClabKeywords
 {
+    public const string Text = "TEXT";
+
     public const string Entry = "ENTRY";
     public const string Event = "EVENT ";
     public const string Exit = "EXIT";

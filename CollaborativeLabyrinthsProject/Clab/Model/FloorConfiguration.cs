@@ -2,8 +2,14 @@ namespace CollaborativeLabyrinthsProject.Clab.Model;
 
 public sealed record FloorConfiguration(
     BlockDefinition Globals,
-    IReadOnlyList<EventDefinition> Events)
+    IReadOnlyList<EventDefinition> Events,
+    TextConfiguration Text)
 {
+    public FloorConfiguration(
+        BlockDefinition globals,
+        IReadOnlyList<EventDefinition> events)
+        : this(globals, events, new TextConfiguration()) { }
+
     public int EventCount => Events.Where(e => e.Number > 0)
         .Select(e => e.Number).DefaultIfEmpty(0).Max();
 

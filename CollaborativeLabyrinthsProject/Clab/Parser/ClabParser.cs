@@ -1,6 +1,7 @@
 using CollaborativeLabyrinthsProject.Clab.Model;
 using CollaborativeLabyrinthsProject.Clab.Model.Instructions;
 using CollaborativeLabyrinthsProject.Clab.Compiler;
+using CollaborativeLabyrinthsProject.Clab.Language;
 
 
 namespace CollaborativeLabyrinthsProject.Clab.Parser;
@@ -45,7 +46,7 @@ public sealed class ClabParser
         var globals = CompileBlock(raw.Globals, imports);
         var events = raw.Events.Select(e => (EventDefinition)
             CompileBlock(e, imports)).ToList();
-        return new FloorConfiguration(globals, events);
+        return new FloorConfiguration(globals, events, raw.Text);
     }
 
     /// <summary>
@@ -65,6 +66,7 @@ public sealed class ClabParser
         var context = new ParserContext(source.Split(
             Environment.NewLine, StringSplitOptions.None));
         var events = new List<EventDefinition>();
+        var textValues = new Dictionary<string, string>();
 
         while (!context.EndOfFile)
         {
@@ -73,6 +75,27 @@ public sealed class ClabParser
             if (string.IsNullOrWhiteSpace(line))
             {
                 context.Next();
+                continue;
+            }
+
+            if (ClabSyntax.IsText(line))
+            {
+                context.Next();
+                while (!context.EndOfFile)
+                {
+                    var textLine = context.CurrentLine;
+                    if (string.IsNullOrWhiteSpace(textLine))
+                    {
+                        context.Next();
+                        continue;
+                    }
+                    if (ClabSyntax.IsEntry(textLine) || ClabSyntax.IsExit(textLine)
+                        || ClabSyntax.IsEvent(textLine) || ClabSyntax.IsOnMove(textLine)
+                        || ClabSyntax.IsOnTurnStart(textLine))
+                        break;
+                    ParseTextValue(textLine, textValues);
+                    context.Next();
+                }
                 continue;
             }
 
@@ -87,8 +110,28 @@ public sealed class ClabParser
             globals.Add(InstructionParser.Parse(line));
             context.Next();
         }
-        EventParser.AddMissingDefaults(events);
-        return new RawFloorDefinition(new BlockDefinition(globals), events);
+        EventParser.AddMissingDefaults(events,
+            new TextConfiguration(textValues));
+        return new RawFloorDefinition(new BlockDefinition(globals),
+            events, new TextConfiguration(textValues));
+    }
+
+    private static void ParseTextValue(
+        string line, IDictionary<string, string> textValues)
+    {
+        var parts = line.Split('=', 2, StringSplitOptions.None);
+        if (parts.Length != 2) return;
+
+        var key = parts[0].Trim();
+        var value = parts[1].Trim();
+        if (key.Length == 0) return;
+
+        if (value.Length >= 2
+            && ((value.StartsWith('"') && value.EndsWith('"'))
+                || (value.StartsWith('\'') && value.EndsWith('\''))))
+            value = value[1..^1];
+
+        textValues[key.ToUpperInvariant()] = value;
     }
 
     /// <summary>

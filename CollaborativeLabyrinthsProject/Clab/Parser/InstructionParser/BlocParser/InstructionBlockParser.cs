@@ -38,6 +38,7 @@ internal static class InstructionBlockParser
     private static bool IsBlockBoundary(string current)
     {
         return ClabSyntax.IsEntry(current) || ClabSyntax.IsExit(current) || ClabSyntax.IsEvent(current)
-            || ClabSyntax.IsOnMove(current) || ClabSyntax.IsOnTurnStart(current);
+            || ClabSyntax.IsOnMove(current) || ClabSyntax.IsOnTurnStart(current)
+            || ClabSyntax.IsText(current);
     }
 }

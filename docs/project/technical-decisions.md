@@ -159,3 +159,29 @@ Reason:
 Instruction expansion provides reusable behavior while keeping the current
 parser and interpreter implementation simple.
 
+---
+
+## TD-010 - Default Text Personalization
+
+Status:
+Accepted
+
+Problem:
+
+Engine-generated interface and exploration text prevents creators from
+localizing an adventure or applying a consistent theme.
+
+Decision:
+
+CLAB files may define a `TEXT` block containing named replacements for
+default text. Unspecified keys use the engine default.
+
+The initial keys cover entry and exit text, passage presentation, movement
+feedback, utility prompts, direction labels, and generated event text.
+
+Reason:
+
+A named text configuration keeps localization and theme customization in
+content rather than C# while preserving engine fallbacks for older or simple
+CLAB files.
+
